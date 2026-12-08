@@ -249,7 +249,7 @@
             <button type="button" data-brand-preset="J.Crew" class="brand-preset-pill btn-press px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-indigo-100 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200/70 dark:border-zinc-700/70 transition">J.Crew</button>
             <button type="button" data-brand-preset="Banana Republic" class="brand-preset-pill btn-press px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-indigo-100 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200/70 dark:border-zinc-700/70 transition">Banana Republic</button>
             <button type="button" data-brand-preset="DKNY" class="brand-preset-pill btn-press px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-indigo-100 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200/70 dark:border-zinc-700/70 transition">DKNY</button>
-            <button type="button" data-brand-preset="Abercrombie &amp; Fitch" class="brand-preset-pill btn-press px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-indigo-100 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200/70 dark:border-zinc-700/70 transition">Abercrombie &amp; Fitch</button>
+            <button type="button" data-brand-preset="Abercrombie" class="brand-preset-pill btn-press px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-indigo-100 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200/70 dark:border-zinc-700/70 transition">Abercrombie</button>
           </div>
           <input id="itemBrand" type="text" required placeholder="e.g., J.Crew, DKNY, Banana Republic" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-zinc-950 text-slate-900 dark:text-white text-base outline-none transition" />
         </div>
@@ -343,6 +343,7 @@
       const STORAGE_ACTIVE_CAT_KEY = 'wardrobe_tracker_active_cat_v1';
       const STORAGE_CONFIG_KEY = 'wardrobe_tracker_gh_config_v1';
       const STORAGE_EXPANDED_BRANDS_KEY = 'wardrobe_tracker_expanded_brands_v1';
+      const STORAGE_LINEN_MIGRATED_KEY = 'wardrobe_tracker_linen_merged_v1';
 
       // Default Wardrobes for Elie & Joey (Pants preloaded; Sweaters ready to add)
       const DEFAULT_WARDROBES = {
@@ -354,10 +355,9 @@
           { id: 'elie-5', category: 'pants', brand: 'Banana Republic', color: 'Grey', wears: 0, maxWears: 10 },
           { id: 'elie-6', category: 'pants', brand: 'DKNY', color: 'Blue Navy', wears: 0, maxWears: 10 },
           { id: 'elie-7', category: 'pants', brand: 'DKNY', color: 'Jeans', wears: 0, maxWears: 10 },
-          { id: 'elie-8', category: 'pants', brand: 'Banana Republic', color: 'Baggy Linen White', wears: 0, maxWears: 10 },
           { id: 'elie-9', category: 'pants', brand: 'Banana Republic', color: 'Baggy Linen Cream', wears: 0, maxWears: 10 },
-          { id: 'elie-10', category: 'pants', brand: 'Abercrombie & Fitch', color: 'Black', wears: 0, maxWears: 10 },
-          { id: 'elie-11', category: 'pants', brand: 'Abercrombie & Fitch', color: 'Brown', wears: 0, maxWears: 10 },
+          { id: 'elie-10', category: 'pants', brand: 'Abercrombie', color: 'Black', wears: 0, maxWears: 10 },
+          { id: 'elie-11', category: 'pants', brand: 'Abercrombie', color: 'Brown', wears: 0, maxWears: 10 },
         ],
         joey: [
           { id: 'joey-1', category: 'pants', brand: 'J.Crew', color: 'Black', wears: 0, maxWears: 10 },
@@ -441,7 +441,7 @@
         if (lower === 'jcrew' || lower === 'j crew' || lower === 'j.crew' || lower === 'j. crew') return 'J.Crew';
         if (lower.startsWith('banana republic')) return 'Banana Republic';
         if (lower === 'dkny' || lower === 'dony') return 'DKNY';
-        if (lower === 'abercrombie' || lower === 'abercrombie & fitch' || lower === 'a&f') return 'Abercrombie & Fitch';
+        if (lower === 'abercrombie' || lower === 'abercrombie & fitch' || lower === 'a&f') return 'Abercrombie';
         return b || 'Other';
       }
 
@@ -498,7 +498,7 @@
         }
 
         // ABERCROMBIE & FITCH Heritage Crest & Moose Antler/Monogram Badge
-        if (norm === 'abercrombie & fitch') {
+        if (norm === 'abercrombie') {
           return `
             <div class="w-14 h-9 rounded-xl bg-[#3b2314] border border-amber-900/70 flex items-center justify-center shrink-0 shadow-inner px-1" aria-hidden="true">
               <svg viewBox="0 0 110 36" class="w-full h-auto" fill="none">
@@ -530,49 +530,30 @@
       }
 
       // Visual Color Swatch Helper
-      function getColorSwatchStyle(colorName) {
-        const c = String(colorName || '').toLowerCase();
-        if (c.includes('black')) return '#18181b';
-        if (c.includes('olive')) return '#556b2f';
-        if (c.includes('light blue')) return '#7dd3fc';
-        if (c.includes('navy')) return '#1e3a8a';
-        if (c.includes('jeans') || c.includes('blue')) return '#2563eb';
-        if (c.includes('cream')) return '#f5f0e1';
-        if (c.includes('white')) return '#f8fafc';
-        if (c.includes('grey') || c.includes('gray')) return '#71717a';
-        if (c.includes('khaki')) return '#c3b091';
-        if (c.includes('stone')) return '#d6d3d1';
-        if (c.includes('brown')) return '#6b4423';
-        if (c.includes('green')) return '#16a34a';
-        if (c.includes('red') || c.includes('burgundy')) return '#b91c1c';
-        return '#6366f1';
-      }
-
-      // Normalize & Upgrade Legacy Data (Fixes DONY -> DKNY, preserves existing wear counts, adds Joey & categories)
+      // Normalize & Upgrade Legacy Data (Fixes DONY -> DKNY, normalizes brands, merges Elie's duplicate linen into Baggy Linen Cream)
       function normalizeAndMigrateData(raw) {
         let changed = false;
 
         const normalizeItem = (item) => {
           const updated = { ...item };
-          if (typeof updated.brand === 'string' && updated.brand.trim().toUpperCase() === 'DONY') {
-            updated.brand = 'DKNY';
-            changed = true;
-          }
-          if (typeof updated.brand === 'string' && updated.brand.trim().toLowerCase() === 'abercrombie') {
-            updated.brand = 'Abercrombie & Fitch';
-            changed = true;
-          }
-          if (
-            typeof updated.brand === 'string' &&
-            updated.brand.trim().toLowerCase() === 'banana republic (baggy linen)'
-          ) {
+          const rawBrand = String(updated.brand || '').trim();
+          const lowerBrand = rawBrand.toLowerCase();
+
+          if (lowerBrand === 'banana republic (baggy linen)') {
             updated.brand = 'Banana Republic';
             const cleanColor = String(updated.color || '').trim();
             if (cleanColor && !cleanColor.toLowerCase().startsWith('baggy linen')) {
               updated.color = `Baggy Linen ${cleanColor}`;
             }
             changed = true;
+          } else {
+            const normBrand = normalizeBrandDisplay(rawBrand);
+            if (normBrand !== rawBrand) {
+              updated.brand = normBrand;
+              changed = true;
+            }
           }
+
           const validCat = updated.category === 'sweaters' ? 'sweaters' : 'pants';
           if (updated.category !== validCat) {
             updated.category = validCat;
@@ -581,9 +562,55 @@
           return updated;
         };
 
+        // One-time merge of Elie's legacy duplicate Baggy Linen White + Baggy Linen Cream -> single Baggy Linen Cream
+        const cleanElieLinen = (list) => {
+          let alreadyMerged = false;
+          try {
+            alreadyMerged = localStorage.getItem(STORAGE_LINEN_MIGRATED_KEY) === '1';
+          } catch (e) {}
+
+          const whiteIdx = list.findIndex(
+            (i) =>
+              (i.category || 'pants') === 'pants' &&
+              normalizeBrandDisplay(i.brand) === 'Banana Republic' &&
+              String(i.color || '').trim().toLowerCase() === 'baggy linen white'
+          );
+
+          if (whiteIdx === -1) {
+            if (!alreadyMerged) {
+              try {
+                localStorage.setItem(STORAGE_LINEN_MIGRATED_KEY, '1');
+              } catch (e) {}
+            }
+            return list;
+          }
+
+          const whiteItem = list[whiteIdx];
+          const creamItem = list.find(
+            (i) =>
+              (i.category || 'pants') === 'pants' &&
+              normalizeBrandDisplay(i.brand) === 'Banana Republic' &&
+              String(i.color || '').trim().toLowerCase() === 'baggy linen cream'
+          );
+
+          if (creamItem) {
+            // Preserve highest wear count between the two before removing duplicate
+            creamItem.wears = Math.max(creamItem.wears || 0, whiteItem.wears || 0);
+            list.splice(whiteIdx, 1);
+          } else {
+            whiteItem.color = 'Baggy Linen Cream';
+          }
+
+          changed = true;
+          try {
+            localStorage.setItem(STORAGE_LINEN_MIGRATED_KEY, '1');
+          } catch (e) {}
+          return list;
+        };
+
         // Case 1: Legacy single array from v1 (belongs to Elie as pants; preserves wear counts)
         if (Array.isArray(raw)) {
-          const migratedElie = raw.map(normalizeItem);
+          const migratedElie = cleanElieLinen(raw.map(normalizeItem));
           return {
             migrated: true,
             data: {
@@ -596,7 +623,7 @@
         // Case 2: Multi-user object { elie: [...], joey: [...] }
         if (raw && typeof raw === 'object') {
           const elieList = Array.isArray(raw.elie)
-            ? raw.elie.map(normalizeItem)
+            ? cleanElieLinen(raw.elie.map(normalizeItem))
             : JSON.parse(JSON.stringify(DEFAULT_WARDROBES.elie));
 
           const joeyList = Array.isArray(raw.joey)
@@ -955,9 +982,9 @@
 
           let groupStatusPill = '';
           if (groupBlockedCount > 0) {
-            groupStatusPill = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/80 dark:text-rose-200">${groupBlockedCount} Wash Ready</span>`;
+            groupStatusPill = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/80 dark:text-rose-200">${groupBlockedCount} needs wash</span>`;
           } else if (groupWarningCount > 0) {
-            groupStatusPill = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300">${groupWarningCount} Low</span>`;
+            groupStatusPill = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300">${groupWarningCount} low</span>`;
           }
 
           const accordionWrapper = document.createElement('section');
@@ -982,7 +1009,7 @@
               <div class="min-w-0">
                 <div class="text-base font-extrabold text-slate-900 dark:text-white truncate">${escapeHtml(group.brandName)}</div>
                 <div class="text-xs font-medium text-slate-500 dark:text-zinc-400">
-                  ${group.items.length} ${group.items.length === 1 ? 'pair / item' : 'items'}
+                  ${group.items.length} ${group.items.length === 1 ? 'item' : 'items'}
                 </div>
               </div>
             </div>
