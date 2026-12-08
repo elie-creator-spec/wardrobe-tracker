@@ -1,0 +1,86 @@
+[
+  {
+    "id": "item-1",
+    "brand": "J.Crew",
+    "color": "Black",
+    "wears": 0,
+    "maxWears": 10
+  },
+  {
+    "id": "item-2",
+    "brand": "J.Crew",
+    "color": "Olive Green",
+    "wears": 0,
+    "maxWears": 10
+  },
+  {
+    "id": "item-3",
+    "brand": "J.Crew",
+    "color": "Light Blue",
+    "wears": 0,
+    "maxWears": 10
+  },
+  {
+    "id": "item-4",
+    "brand": "Banana Republic",
+    "color": "Cream",
+    "wears": 0,
+    "maxWears": 10
+  },
+  {
+    "id": "item-5",
+    "brand": "Banana Republic",
+    "color": "Grey",
+    "wears": 0,
+    "maxWears": 10
+  },
+  {
+    "id": "item-6",
+    "brand": "DONY",
+    "color": "Blue",
+    "wears": 0,
+    "maxWears": 10
+  },
+  {
+    "id": "item-7",
+    "brand": "DONY",
+    "color": "Navy",
+    "wears": 0,
+    "maxWears": 10
+  },
+  {
+    "id": "item-8",
+    "brand": "DONY",
+    "color": "Jeans",
+    "wears": 0,
+    "maxWears": 10
+  },
+  {
+    "id": "item-9",
+    "brand": "Banana Republic Baggy Linen",
+    "color": "White",
+    "wears": 0,
+    "maxWears": 10
+  },
+  {
+    "id": "item-10",
+    "brand": "Banana Republic Baggy Linen",
+    "color": "Cream",
+    "wears": 0,
+    "maxWears": 10
+  },
+  {
+    "id": "item-11",
+    "brand": "Abercrombie",
+    "color": "Black",
+    "wears": 0,
+    "maxWears": 10
+  },
+  {
+    "id": "item-12",
+    "brand": "Abercrombie",
+    "color": "Brown",
+    "wears": 0,
+    "maxWears": 10
+  }
+]
