@@ -31,7 +31,7 @@
     "id": "item-5",
     "brand": "Banana Republic",
     "color": "Grey",
-    "wears": 0,
+    "wears": 1,
     "maxWears": 10
   },
   {
