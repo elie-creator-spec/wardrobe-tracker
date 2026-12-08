@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="WearTracker" />
+  <title>Wardrobe Wear Tracker</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'media',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* iOS Safe Area & Smooth Touch Polishing */
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      padding-top: var(--sat);
+      padding-bottom: calc(var(--sab) + 5.5rem);
+    }
+
+    .sticky-header {
+      padding-top: max(0.75rem, var(--sat));
+    }
+
+    /* Hide scrollbars cleanly for horizontal filter pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle spring press effect */
+    .btn-press:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 antialiased selection:bg-indigo-500 selection:text-white transition-colors duration-200">
+
+  <!-- Sticky Top App Bar -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-zinc-800/80 sticky-header">
+    <div class="max-w-lg mx-auto px-4 pb-3">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+            <span>Wardrobe Tracker</span>
+          </h1>
+          <!-- Sync Status Pill -->
+          <button id="syncStatusBtn" type="button" class="mt-1 inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700 transition">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="syncText">Local Mode (Tap to connect GitHub)</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Manual Pull/Refresh Button -->
+          <button id="pullBtn" type="button" aria-label="Pull latest from GitHub" class="btn-press p-2.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-slate-200 dark:hover:bg-zinc-700 transition">
+            <svg id="pullIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+
+          <!-- Settings Button -->
+          <button id="openSettingsBtn" type="button" aria-label="GitHub Sync Settings" class="btn-press p-2.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-slate-200 dark:hover:bg-zinc-700 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Counters & Filter Tabs -->
+      <div class="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button data-filter="all" class="filter-tab btn-press flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition bg-slate-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm">
+          All (<span id="countAll">0</span>)
+        </button>
+        <button data-filter="ready" class="filter-tab btn-press flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+          Ready (<span id="countReady">0</span>)
+        </button>
+        <button data-filter="blocked" class="filter-tab btn-press flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+          Needs Wash (<span id="countBlocked">0</span>)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-lg mx-auto px-4 pt-4">
+    <!-- Toast / Inline Notification Banner -->
+    <div id="toastBanner" class="hidden mb-4 p-3.5 rounded-2xl text-sm font-medium flex items-center justify-between gap-3 shadow-sm transition-all">
+      <span id="toastMessage"></span>
+      <button id="closeToastBtn" type="button" class="text-current opacity-70 hover:opacity-100 font-bold px-1">&times;</button>
+    </div>
+
+    <!-- Clothing Cards List -->
+    <div id="wardrobeList" class="space-y-3.5">
+      <!-- Cards injected dynamically by JS -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-14 px-6 bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200/70 dark:border-zinc-800">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-400">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+        </svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-900 dark:text-white">No clothes in this view</h3>
+      <p class="text-sm text-slate-500 dark:text-zinc-400 mt-1">Switch filter tabs or tap "+ Add Item" below to add a new garment.</p>
+    </div>
+  </main>
+
+  <!-- Floating Bottom Action Bar -->
+  <div class="fixed bottom-0 inset-x-0 z-30 pointer-events-none pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] pt-4 bg-gradient-to-t from-slate-50 via-slate-50/90 to-transparent dark:from-zinc-950 dark:via-zinc-950/90">
+    <div class="max-w-lg mx-auto px-4 flex justify-end">
+      <button id="openAddModalBtn" type="button" class="pointer-events-auto btn-press inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>Add Item</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: ADD / EDIT GARMENT MODAL                         -->
+  <!-- ========================================================= -->
+  <div id="itemModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-lg bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-zinc-800 p-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="itemModalTitle" class="text-lg font-bold text-slate-900 dark:text-white">Add Clothing Item</h2>
+        <button id="closeItemModalBtn" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-500 hover:text-slate-800 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="itemForm" class="space-y-4">
+        <input type="hidden" id="editItemId" value="" />
+
+        <div>
+          <label for="itemBrand" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1.5">Brand / Style</label>
+          <input id="itemBrand" type="text" required placeholder="e.g., J.Crew, DONY, Banana Republic" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-zinc-950 text-slate-900 dark:text-white text-base outline-none transition" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label for="itemColor" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1.5">Color / Wash</label>
+            <input id="itemColor" type="text" required placeholder="e.g., Olive Green, Jeans" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-zinc-950 text-slate-900 dark:text-white text-base outline-none transition" />
+          </div>
+
+          <div>
+            <label for="itemMaxWears" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1.5">Max Wears</label>
+            <input id="itemMaxWears" type="number" min="1" max="50" value="10" required class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-zinc-950 text-slate-900 dark:text-white text-base outline-none transition" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center gap-3">
+          <button id="deleteItemBtn" type="button" class="hidden btn-press px-4 py-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 font-semibold text-sm hover:bg-rose-100 dark:hover:bg-rose-900/60 transition">
+            Delete
+          </button>
+          <button type="submit" class="btn-press flex-1 py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-md transition">
+            Save Item
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: GITHUB CLOUD SYNC SETTINGS                       -->
+  <!-- ========================================================= -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-zinc-800 p-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">GitHub Storage Settings</h2>
+        <button id="closeSettingsModalBtn" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-500 hover:text-slate-800 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-500 dark:text-zinc-400 mb-4 leading-relaxed">
+        Connect a GitHub repository so every wear count is saved automatically in your repo as a JSON file. Your token is saved privately on this iPhone.
+      </p>
+
+      <form id="settingsForm" class="space-y-3.5">
+        <div>
+          <label for="ghOwner" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1">GitHub Username</label>
+          <input id="ghOwner" type="text" placeholder="e.g., alexsmith" autocomplete="off" autocapitalize="none" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-indigo-500 text-slate-900 dark:text-white text-sm outline-none" />
+        </div>
+
+        <div>
+          <label for="ghRepo" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1">Repository Name</label>
+          <input id="ghRepo" type="text" placeholder="e.g., wardrobe-tracker" autocomplete="off" autocapitalize="none" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-indigo-500 text-slate-900 dark:text-white text-sm outline-none" />
+        </div>
+
+        <div>
+          <label for="ghPath" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1">Data File Path</label>
+          <input id="ghPath" type="text" value="wardrobe-data.json" placeholder="wardrobe-data.json" autocomplete="off" autocapitalize="none" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-indigo-500 text-slate-900 dark:text-white text-sm outline-none" />
+        </div>
+
+        <div>
+          <label for="ghToken" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1">Personal Access Token (Classic or Fine-Grained)</label>
+          <input id="ghToken" type="password" placeholder="ghp_xxxxxxxxxxxx or github_pat_xxxx" autocomplete="off" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-indigo-500 text-slate-900 dark:text-white text-sm outline-none" />
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+          <button type="submit" class="btn-press flex-1 py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-md transition">
+            Save &amp; Sync Now
+          </button>
+          <button id="resetDefaultsBtn" type="button" class="btn-press py-3.5 px-4 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 font-semibold text-xs hover:bg-slate-200 dark:hover:bg-zinc-700 transition">
+            Restore Default 12 Items
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC & GITHUB REST API SYNC                  -->
+  <!-- ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Storage Keys
+      const STORAGE_ITEMS_KEY = 'wardrobe_tracker_items_v1';
+      const STORAGE_CONFIG_KEY = 'wardrobe_tracker_gh_config_v1';
+
+      // Default 12 Wardrobe Items requested
+      const DEFAULT_ITEMS = [
+        { id: 'item-1', brand: 'J.Crew', color: 'Black', wears: 0, maxWears: 10 },
+        { id: 'item-2', brand: 'J.Crew', color: 'Olive Green', wears: 0, maxWears: 10 },
+        { id: 'item-3', brand: 'J.Crew', color: 'Light Blue', wears: 0, maxWears: 10 },
+        { id: 'item-4', brand: 'Banana Republic', color: 'Cream', wears: 0, maxWears: 10 },
+        { id: 'item-5', brand: 'Banana Republic', color: 'Grey', wears: 0, maxWears: 10 },
+        { id: 'item-6', brand: 'DONY', color: 'Blue', wears: 0, maxWears: 10 },
+        { id: 'item-7', brand: 'DONY', color: 'Navy', wears: 0, maxWears: 10 },
+        { id: 'item-8', brand: 'DONY', color: 'Jeans', wears: 0, maxWears: 10 },
+        { id: 'item-9', brand: 'Banana Republic Baggy Linen', color: 'White', wears: 0, maxWears: 10 },
+        { id: 'item-10', brand: 'Banana Republic Baggy Linen', color: 'Cream', wears: 0, maxWears: 10 },
+        { id: 'item-11', brand: 'Abercrombie', color: 'Black', wears: 0, maxWears: 10 },
+        { id: 'item-12', brand: 'Abercrombie', color: 'Brown', wears: 0, maxWears: 10 },
+      ];
+
+      // App State
+      let items = [];
+      let currentFilter = 'all'; // 'all' | 'ready' | 'blocked'
+      let ghConfig = {
+        owner: '',
+        repo: '',
+        path: 'wardrobe-data.json',
+        token: '',
+      };
+      let isSyncing = false;
+      let pendingSync = false;
+
+      // DOM References
+      const wardrobeListEl = document.getElementById('wardrobeList');
+      const emptyStateEl = document.getElementById('emptyState');
+      const countAllEl = document.getElementById('countAll');
+      const countReadyEl = document.getElementById('countReady');
+      const countBlockedEl = document.getElementById('countBlocked');
+      const syncDotEl = document.getElementById('syncDot');
+      const syncTextEl = document.getElementById('syncText');
+      const pullIconEl = document.getElementById('pullIcon');
+
+      const toastBannerEl = document.getElementById('toastBanner');
+      const toastMessageEl = document.getElementById('toastMessage');
+
+      // Modals
+      const itemModalEl = document.getElementById('itemModal');
+      const itemModalTitleEl = document.getElementById('itemModalTitle');
+      const itemFormEl = document.getElementById('itemForm');
+      const editItemIdEl = document.getElementById('editItemId');
+      const itemBrandEl = document.getElementById('itemBrand');
+      const itemColorEl = document.getElementById('itemColor');
+      const itemMaxWearsEl = document.getElementById('itemMaxWears');
+      const deleteItemBtnEl = document.getElementById('deleteItemBtn');
+
+      const settingsModalEl = document.getElementById('settingsModal');
+      const settingsFormEl = document.getElementById('settingsForm');
+      const ghOwnerEl = document.getElementById('ghOwner');
+      const ghRepoEl = document.getElementById('ghRepo');
+      const ghPathEl = document.getElementById('ghPath');
+      const ghTokenEl = document.getElementById('ghToken');
+
+      // Color Swatch Resolver
+      function getColorSwatchStyle(colorName) {
+        const c = (colorName || '').toLowerCase().trim();
+        const map = {
+          'black': '#18181b',
+          'olive green': '#556b2f',
+          'olive': '#556b2f',
+          'light blue': '#7dd3fc',
+          'cream': '#f5f0e1',
+          'grey': '#9ca3af',
+          'gray': '#9ca3af',
+          'blue': '#2563eb',
+          'navy': '#1e3a8a',
+          'jeans': '#3b6998',
+          'denim': '#3b6998',
+          'white': '#ffffff',
+          'brown': '#78350f',
+          'tan': '#d2b48c',
+          'beige': '#e5d3b3',
+          'khaki': '#c3b091',
+          'green': '#16a34a',
+          'red': '#dc2626',
+          'burgundy': '#7f1d1d',
+        };
+        if (map[c]) return map[c];
+        for (const key of Object.keys(map)) {
+          if (c.includes(key)) return map[key];
+        }
+        return '#6366f1'; // Fallback indigo swatch
+      }
+
+      // Show Toast Message (Never uses alert())
+      let toastTimeout = null;
+      function showToast(message, type = 'info') {
+        toastMessageEl.textContent = message;
+        toastBannerEl.className = 'mb-4 p-3.5 rounded-2xl text-xs font-semibold flex items-center justify-between gap-3 shadow-sm transition-all';
+
+        if (type === 'error') {
+          toastBannerEl.classList.add('bg-rose-100', 'text-rose-800', 'dark:bg-rose-950', 'dark:text-rose-200');
+        } else if (type === 'success') {
+          toastBannerEl.classList.add('bg-emerald-100', 'text-emerald-800', 'dark:bg-emerald-950', 'dark:text-emerald-200');
+        } else {
+          toastBannerEl.classList.add('bg-indigo-100', 'text-indigo-800', 'dark:bg-indigo-950', 'dark:text-indigo-200');
+        }
+
+        toastBannerEl.classList.remove('hidden');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toastBannerEl.classList.add('hidden');
+        }, 4200);
+      }
+
+      document.getElementById('closeToastBtn').addEventListener('click', () => {
+        toastBannerEl.classList.add('hidden');
+      });
+
+      // Update Sync Status Badge
+      function setSyncStatus(state, text) {
+        syncTextEl.textContent = text;
+        syncDotEl.className = 'w-2 h-2 rounded-full';
+        if (state === 'synced') {
+          syncDotEl.classList.add('bg-emerald-500');
+        } else if (state === 'syncing') {
+          syncDotEl.classList.add('bg-indigo-500', 'animate-ping');
+        } else if (state === 'error') {
+          syncDotEl.classList.add('bg-rose-500');
+        } else {
+          syncDotEl.classList.add('bg-amber-500');
+        }
+      }
+
+      function isGitHubConfigured() {
+        return Boolean(ghConfig.owner && ghConfig.repo && ghConfig.path && ghConfig.token);
+      }
+
+      // UTF-8 safe Base64 helpers for GitHub API
+      function encodeBase64Unicode(str) {
+        const bytes = new TextEncoder().encode(str);
+        let binString = '';
+        for (let i = 0; i < bytes.length; i++) {
+          binString += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binString);
+      }
+
+      function decodeBase64Unicode(base64) {
+        const clean = base64.replace(/\s/g, '');
+        const binString = atob(clean);
+        const bytes = new Uint8Array(binString.length);
+        for (let i = 0; i < binString.length; i++) {
+          bytes[i] = binString.charCodeAt(i);
+        }
+        return new TextDecoder().decode(bytes);
+      }
+
+      // Save to LocalStorage
+      function saveLocal() {
+        try {
+          localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(items));
+        } catch (err) {
+          console.error('LocalStorage write failed:', err);
+        }
+      }
+
+      function loadLocal() {
+        try {
+          const savedConfig = localStorage.getItem(STORAGE_CONFIG_KEY);
+          if (savedConfig) {
+            ghConfig = { ...ghConfig, ...JSON.parse(savedConfig) };
+          }
+          const savedItems = localStorage.getItem(STORAGE_ITEMS_KEY);
+          if (savedItems) {
+            const parsed = JSON.parse(savedItems);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              items = parsed;
+              return;
+            }
+          }
+        } catch (err) {
+          console.error('LocalStorage read failed:', err);
+        }
+        items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        saveLocal();
+      }
+
+      // Pull JSON from GitHub Repository
+      async function pullFromGitHub(silent = false) {
+        if (!isGitHubConfigured()) {
+          setSyncStatus('local', 'Local Mode (Tap to connect GitHub)');
+          return;
+        }
+
+        setSyncStatus('syncing', 'Syncing with GitHub...');
+        pullIconEl.classList.add('animate-spin');
+
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${ghConfig.path.replace(/^\/+/, '')}`;
+
+        try {
+          const response = await fetch(`${apiUrl}?t=${Date.now()}`, {
+            method: 'GET',
+            headers: {
+              'Authorization': `Bearer ${ghConfig.token}`,
+              'Accept': 'application/vnd.github+json',
+            },
+          });
+
+          if (response.status === 404) {
+            // File does not exist yet in repo; push our current items to create it!
+            await pushToGitHub(true);
+            return;
+          }
+
+          if (!response.ok) {
+            const errData = await response.json().catch(() => ({}));
+            throw new Error(errData.message || `GitHub Error ${response.status}`);
+          }
+
+          const data = await response.json();
+          const decodedText = decodeBase64Unicode(data.content);
+          const parsed = JSON.parse(decodedText);
+
+          if (Array.isArray(parsed)) {
+            items = parsed;
+            saveLocal();
+            render();
+            setSyncStatus('synced', 'Synced with GitHub');
+            if (!silent) showToast('Pulled latest wardrobe data from GitHub', 'success');
+          } else {
+            throw new Error('Invalid JSON array in GitHub file.');
+          }
+        } catch (error) {
+          console.error('GitHub Pull Error:', error);
+          setSyncStatus('error', 'GitHub Sync Error (Tap to check)');
+          if (!silent) showToast(`GitHub Pull failed: ${error.message}`, 'error');
+        } finally {
+          pullIconEl.classList.remove('animate-spin');
+        }
+      }
+
+      // Push JSON to GitHub Repository (Fetches latest SHA first to avoid 409 conflicts)
+      async function pushToGitHub(isInitialCreate = false) {
+        saveLocal();
+
+        if (!isGitHubConfigured()) {
+          setSyncStatus('local', 'Local Mode (Saved on iPhone)');
+          return;
+        }
+
+        if (isSyncing) {
+          pendingSync = true;
+          return;
+        }
+
+        isSyncing = true;
+        setSyncStatus('syncing', 'Saving to GitHub...');
+
+        const cleanPath = ghConfig.path.replace(/^\/+/, '');
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${cleanPath}`;
+
+        try {
+          // 1. Get current file SHA if it exists
+          let currentSha = null;
+          const getRes = await fetch(`${apiUrl}?t=${Date.now()}`, {
+            method: 'GET',
+            headers: {
+              'Authorization': `Bearer ${ghConfig.token}`,
+              'Accept': 'application/vnd.github+json',
+            },
+          });
+
+          if (getRes.ok) {
+            const existingFile = await getRes.json();
+            currentSha = existingFile.sha;
+          } else if (getRes.status !== 404) {
+            const errJson = await getRes.json().catch(() => ({}));
+            throw new Error(errJson.message || `Status ${getRes.status}`);
+          }
+
+          // 2. PUT updated JSON content
+          const jsonString = JSON.stringify(items, null, 2);
+          const bodyPayload = {
+            message: isInitialCreate
+              ? 'Initialize wardrobe wear tracker data'
+              : `Update wardrobe wears (${new Date().toLocaleString()})`,
+            content: encodeBase64Unicode(jsonString),
+          };
+          if (currentSha) {
+            bodyPayload.sha = currentSha;
+          }
+
+          const putRes = await fetch(apiUrl, {
+            method: 'PUT',
+            headers: {
+              'Authorization': `Bearer ${ghConfig.token}`,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(bodyPayload),
+          });
+
+          if (!putRes.ok) {
+            const putErr = await putRes.json().catch(() => ({}));
+            throw new Error(putErr.message || `Save failed (${putRes.status})`);
+          }
+
+          setSyncStatus('synced', 'Synced with GitHub');
+          if (isInitialCreate) {
+            showToast('Created wardrobe-data.json in your GitHub repo!', 'success');
+          }
+        } catch (error) {
+          console.error('GitHub Push Error:', error);
+          setSyncStatus('error', 'Sync Failed (Saved locally)');
+          showToast(`GitHub Save Error: ${error.message}`, 'error');
+        } finally {
+          isSyncing = false;
+          if (pendingSync) {
+            pendingSync = false;
+            pushToGitHub();
+          }
+        }
+      }
+
+      // Render Wardrobe List
+      function render() {
+        const totalCount = items.length;
+        const blockedCount = items.filter((item) => item.wears >= item.maxWears).length;
+        const readyCount = totalCount - blockedCount;
+
+        countAllEl.textContent = totalCount;
+        countReadyEl.textContent = readyCount;
+        countBlockedEl.textContent = blockedCount;
+
+        // Filter items
+        const filtered = items.filter((item) => {
+          const isBlocked = item.wears >= item.maxWears;
+          if (currentFilter === 'ready') return !isBlocked;
+          if (currentFilter === 'blocked') return isBlocked;
+          return true;
+        });
+
+        wardrobeListEl.innerHTML = '';
+
+        if (filtered.length === 0) {
+          emptyStateEl.classList.remove('hidden');
+          return;
+        } else {
+          emptyStateEl.classList.add('hidden');
+        }
+
+        filtered.forEach((item) => {
+          const max = item.maxWears || 10;
+          const wears = Math.min(Math.max(0, item.wears), max);
+          const isBlocked = wears >= max;
+          const remaining = max - wears;
+          const isWarning = !isBlocked && remaining <= 2;
+          const pct = Math.round((wears / max) * 100);
+          const swatchHex = getColorSwatchStyle(item.color);
+
+          // Card Styling based on state
+          let cardBorder = 'border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900';
+          let badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">Ready</span>`;
+          let barColor = 'bg-emerald-500';
+
+          if (isBlocked) {
+            cardBorder = 'border-rose-300 dark:border-rose-800/80 bg-rose-50/40 dark:bg-rose-950/20';
+            badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/80 dark:text-rose-200">Needs Wash — Blocked</span>`;
+            barColor = 'bg-rose-500';
+          } else if (isWarning) {
+            cardBorder = 'border-amber-300/90 dark:border-amber-800/70 bg-white dark:bg-zinc-900';
+            badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300">${remaining} wear${remaining === 1 ? '' : 's'} left</span>`;
+            barColor = 'bg-amber-500';
+          }
+
+          const card = document.createElement('div');
+          card.className = `rounded-3xl border p-4 shadow-sm transition-all ${cardBorder}`;
+
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-6 h-6 rounded-full shrink-0 border border-slate-300 dark:border-zinc-600 shadow-inner" style="background-color: ${swatchHex};"></span>
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 truncate">${escapeHtml(item.brand)}</div>
+                  <div class="text-base font-bold text-slate-900 dark:text-white truncate">${escapeHtml(item.color)}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${badgeHtml}
+                <button type="button" data-action="edit" data-id="${item.id}" aria-label="Edit item" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Progress Bar & Counter -->
+            <div class="mt-3.5">
+              <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-600 dark:text-zinc-300">${wears} / ${max} wears</span>
+                <span class="text-slate-400 dark:text-zinc-500">${pct}%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300 ${barColor}" style="width: ${pct}%"></div>
+              </div>
+            </div>
+
+            <!-- Touch-Friendly Action Controls -->
+            <div class="mt-4 flex items-center gap-2">
+              ${
+                isBlocked
+                  ? `
+                    <button type="button" disabled class="flex-1 py-3 px-4 rounded-2xl bg-slate-200 dark:bg-zinc-800 text-slate-400 dark:text-zinc-500 font-semibold text-sm cursor-not-allowed flex items-center justify-center gap-1.5">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                      </svg>
+                      <span>Blocked (10/10)</span>
+                    </button>
+                    <button type="button" data-action="wash" data-id="${item.id}" class="btn-press flex-[1.2] py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-1.5">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                      <span>Mark Washed (Reset)</span>
+                    </button>
+                  `
+                  : `
+                    <button type="button" data-action="wear" data-id="${item.id}" class="btn-press flex-[1.4] py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 font-bold text-sm shadow-sm transition">
+                      +1 Wear
+                    </button>
+                    <button type="button" data-action="undo" data-id="${item.id}" ${wears === 0 ? 'disabled' : ''} class="btn-press py-3 px-3.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 font-semibold text-sm disabled:opacity-40 transition">
+                      -1
+                    </button>
+                    <button type="button" data-action="wash" data-id="${item.id}" ${wears === 0 ? 'disabled' : ''} class="btn-press py-3 px-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold text-sm disabled:opacity-40 transition">
+                      Wash
+                    </button>
+                  `
+              }
+            </div>
+          `;
+
+          wardrobeListEl.appendChild(card);
+        });
+      }
+
+      // Escape HTML helper
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // Event Delegation for Wardrobe Card Buttons
+      wardrobeListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        const item = items.find((i) => i.id === id);
+        if (!item) return;
+
+        if (action === 'wear') {
+          if (item.wears < item.maxWears) {
+            item.wears += 1;
+            render();
+            pushToGitHub();
+            if (item.wears >= item.maxWears) {
+              showToast(`${item.brand} (${item.color}) reached ${item.maxWears} wears — Blocked until washed!`, 'error');
+            }
+          }
+        } else if (action === 'undo') {
+          if (item.wears > 0) {
+            item.wears -= 1;
+            render();
+            pushToGitHub();
+          }
+        } else if (action === 'wash') {
+          item.wears = 0;
+          render();
+          pushToGitHub();
+          showToast(`${item.brand} (${item.color}) washed & ready to wear!`, 'success');
+        } else if (action === 'edit') {
+          openItemModal(item);
+        }
+      });
+
+      // Filter Tabs
+      document.querySelectorAll('.filter-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          currentFilter = tab.dataset.filter;
+          document.querySelectorAll('.filter-tab').forEach((t) => {
+            t.classList.remove('bg-slate-900', 'text-white', 'dark:bg-white', 'dark:text-zinc-900', 'shadow-sm');
+            t.classList.add('bg-slate-100', 'text-slate-600', 'dark:bg-zinc-800', 'dark:text-zinc-300');
+          });
+          tab.classList.remove('bg-slate-100', 'text-slate-600', 'dark:bg-zinc-800', 'dark:text-zinc-300');
+          tab.classList.add('bg-slate-900', 'text-white', 'dark:bg-white', 'dark:text-zinc-900', 'shadow-sm');
+          render();
+        });
+      });
+
+      // Add / Edit Item Modal Controls
+      function openItemModal(item = null) {
+        if (item) {
+          itemModalTitleEl.textContent = 'Edit Clothing Item';
+          editItemIdEl.value = item.id;
+          itemBrandEl.value = item.brand;
+          itemColorEl.value = item.color;
+          itemMaxWearsEl.value = item.maxWears || 10;
+          deleteItemBtnEl.classList.remove('hidden');
+        } else {
+          itemModalTitleEl.textContent = 'Add Clothing Item';
+          editItemIdEl.value = '';
+          itemBrandEl.value = '';
+          itemColorEl.value = '';
+          itemMaxWearsEl.value = 10;
+          deleteItemBtnEl.classList.add('hidden');
+        }
+        itemModalEl.classList.remove('hidden');
+        itemModalEl.classList.add('flex');
+      }
+
+      function closeItemModal() {
+        itemModalEl.classList.add('hidden');
+        itemModalEl.classList.remove('flex');
+      }
+
+      document.getElementById('openAddModalBtn').addEventListener('click', () => openItemModal(null));
+      document.getElementById('closeItemModalBtn').addEventListener('click', closeItemModal);
+
+      itemFormEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const brand = itemBrandEl.value.trim();
+        const color = itemColorEl.value.trim();
+        const maxWears = Math.max(1, parseInt(itemMaxWearsEl.value, 10) || 10);
+        const editId = editItemIdEl.value;
+
+        if (!brand || !color) return;
+
+        if (editId) {
+          const existing = items.find((i) => i.id === editId);
+          if (existing) {
+            existing.brand = brand;
+            existing.color = color;
+            existing.maxWears = maxWears;
+            if (existing.wears > maxWears) existing.wears = maxWears;
+          }
+          showToast('Updated clothing item', 'success');
+        } else {
+          items.push({
+            id: 'item-' + Date.now(),
+            brand,
+            color,
+            wears: 0,
+            maxWears,
+          });
+          showToast(`Added ${brand} — ${color}`, 'success');
+        }
+
+        closeItemModal();
+        render();
+        pushToGitHub();
+      });
+
+      deleteItemBtnEl.addEventListener('click', () => {
+        const editId = editItemIdEl.value;
+        if (!editId) return;
+        items = items.filter((i) => i.id !== editId);
+        closeItemModal();
+        render();
+        pushToGitHub();
+        showToast('Item removed from wardrobe', 'info');
+      });
+
+      // GitHub Settings Modal Controls
+      function openSettingsModal() {
+        ghOwnerEl.value = ghConfig.owner || '';
+        ghRepoEl.value = ghConfig.repo || '';
+        ghPathEl.value = ghConfig.path || 'wardrobe-data.json';
+        ghTokenEl.value = ghConfig.token || '';
+        settingsModalEl.classList.remove('hidden');
+        settingsModalEl.classList.add('flex');
+      }
+
+      function closeSettingsModal() {
+        settingsModalEl.classList.add('hidden');
+        settingsModalEl.classList.remove('flex');
+      }
+
+      document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
+      document.getElementById('syncStatusBtn').addEventListener('click', openSettingsModal);
+      document.getElementById('closeSettingsModalBtn').addEventListener('click', closeSettingsModal);
+
+      settingsFormEl.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        ghConfig = {
+          owner: ghOwnerEl.value.trim(),
+          repo: ghRepoEl.value.trim(),
+          path: ghPathEl.value.trim() || 'wardrobe-data.json',
+          token: ghTokenEl.value.trim(),
+        };
+
+        try {
+          localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(ghConfig));
+        } catch (err) {
+          console.error('Failed saving config:', err);
+        }
+
+        closeSettingsModal();
+        if (isGitHubConfigured()) {
+          await pullFromGitHub(false);
+        } else {
+          setSyncStatus('local', 'Local Mode (Tap to connect GitHub)');
+          showToast('Saved in Local Mode', 'info');
+        }
+      });
+
+      document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
+        items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        closeSettingsModal();
+        render();
+        pushToGitHub();
+        showToast('Restored all 12 default wardrobe items', 'success');
+      });
+
+      document.getElementById('pullBtn').addEventListener('click', () => {
+        if (!isGitHubConfigured()) {
+          openSettingsModal();
+          showToast('Enter your GitHub repo details first to sync', 'info');
+        } else {
+          pullFromGitHub(false);
+        }
+      });
+
+      // Initialize App on Load
+      window.addEventListener('load', () => {
+        loadLocal();
+        render();
+        if (isGitHubConfigured()) {
+          pullFromGitHub(true);
+        } else {
+          setSyncStatus('local', 'Local Mode (Tap to connect GitHub)');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
