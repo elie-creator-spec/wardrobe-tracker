@@ -8,96 +8,894 @@
   <meta name="apple-mobile-web-app-title" content="WearTracker" />
   <title>Wardrobe Wear Tracker</title>
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      darkMode: 'media',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
-
   <style>
-    /* iOS Safe Area & Smooth Touch Polishing */
+    /* =====================================================================
+       DESIGN TOKENS & SELF-CONTAINED MOBILE-FIRST STYLES (ZERO EXTERNAL CDNs)
+       ===================================================================== */
     :root {
+      --bg-app: #09090b;
+      --bg-surface: #121216;
+      --bg-card: #18181f;
+      --bg-card-elevated: #20202a;
+      --bg-input: #1e1e26;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #f4f4f6;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --success: #10b981;
+      --success-hover: #059669;
+      --success-soft: rgba(16, 185, 129, 0.15);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --danger: #f43f5e;
+      --danger-hover: #e11d48;
+      --danger-soft: rgba(244, 63, 94, 0.16);
       --sat: env(safe-area-inset-top, 0px);
       --sab: env(safe-area-inset-bottom, 0px);
+      --radius-xl: 20px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-pill: 9999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.4;
+      overflow-x: hidden;
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      padding-top: var(--sat);
-      padding-bottom: calc(var(--sab) + 5.5rem);
+      padding-bottom: calc(var(--sab) + 92px);
     }
 
-    .sticky-header {
-      padding-top: max(0.75rem, var(--sat));
+    button, input, select {
+      font-family: inherit;
+      touch-action: manipulation;
     }
 
-    /* Hide scrollbars cleanly for horizontal filter pills */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
     }
 
-    /* Subtle spring press effect */
-    .btn-press:active:not(:disabled) {
-      transform: scale(0.96);
+    button:active:not(:disabled) {
+      transform: scale(0.97);
     }
 
-    /* Smooth accordion chevron rotation */
-    .chevron-rotate {
-      transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
     }
-    .chevron-open {
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Sticky Top Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(14, 14, 18, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding-top: max(12px, var(--sat));
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .sync-pill {
+      margin-top: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warning);
+      flex-shrink: 0;
+    }
+
+    .sync-dot.synced { background: var(--success); }
+    .sync-dot.syncing { background: var(--accent); animation: pulse 1s infinite; }
+    .sync-dot.error { background: var(--danger); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .spin {
+      animation: spin 0.9s linear infinite;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+    }
+
+    /* Segmented Controls */
+    .segmented-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+    }
+
+    .seg-btn {
+      min-height: 38px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .seg-btn.active-user {
+      background: #ffffff;
+      color: #09090b;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .seg-btn.active-cat {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
+    }
+
+    .badge-count {
+      padding: 2px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    /* Filter Tabs */
+    .filter-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding-bottom: 12px;
+    }
+
+    .filter-btn {
+      min-height: 36px;
+      padding: 6px 8px;
+      border-radius: 11px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .filter-btn.active {
+      background: var(--bg-card-elevated);
+      border-color: var(--border-strong);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      padding-top: 14px;
+    }
+
+    /* Toast Banner */
+    .toast {
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-lg);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .toast.info { background: var(--accent-soft); color: #c7d2fe; border-color: rgba(99, 102, 241, 0.35); }
+    .toast.success { background: var(--success-soft); color: #a7f3d0; border-color: rgba(16, 185, 129, 0.35); }
+    .toast.error { background: var(--danger-soft); color: #fecdd3; border-color: rgba(244, 63, 94, 0.35); }
+
+    /* Bulk Wash Banner */
+    .bulk-wash-bar {
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-lg);
+      background: var(--danger-soft);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .bulk-wash-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fecdd3;
+    }
+
+    .bulk-wash-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--success);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Brand Toolbar */
+    .brand-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .brand-summary {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .expand-all-btn {
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #818cf8;
+      background: var(--accent-soft);
+    }
+
+    /* Brand Accordion Cards */
+    .brand-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .brand-accordion {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+
+    .brand-accordion.has-wash {
+      border-color: rgba(244, 63, 94, 0.45);
+    }
+
+    .brand-header {
+      width: 100%;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      background: transparent;
+    }
+
+    .brand-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-logo-box {
+      width: 56px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .brand-info {
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .brand-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .status-pill.wash {
+      background: var(--danger-soft);
+      color: #fda4af;
+    }
+
+    .status-pill.low {
+      background: var(--warning-soft);
+      color: #fcd34d;
+    }
+
+    .chevron-box {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--bg-card-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+    }
+
+    .chevron-icon {
+      transition: transform 0.2s ease;
+    }
+
+    .chevron-icon.open {
       transform: rotate(180deg);
+    }
+
+    .brand-body {
+      padding: 10px 12px 12px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(9, 9, 11, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Garment Item Card */
+    .item-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+    }
+
+    .item-card.blocked {
+      background: rgba(244, 63, 94, 0.08);
+      border-color: rgba(244, 63, 94, 0.45);
+    }
+
+    .item-card.warning {
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .color-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    .item-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .item-badge {
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .item-badge.ready {
+      background: var(--success-soft);
+      color: #6ee7b7;
+    }
+
+    .item-badge.low {
+      background: var(--warning-soft);
+      color: #fcd34d;
+    }
+
+    .item-badge.needs-wash {
+      background: var(--danger);
+      color: #ffffff;
+      letter-spacing: 0.03em;
+    }
+
+    .delete-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .delete-icon-btn:hover {
+      color: #fda4af;
+      background: var(--danger-soft);
+    }
+
+    /* Progress Bar */
+    .progress-section {
+      margin-top: 12px;
+    }
+
+    .progress-labels {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .progress-wears {
+      color: var(--text-primary);
+    }
+
+    .progress-pct {
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    /* Action Buttons Row */
+    .item-actions {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-btn {
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-wear {
+      flex: 1.5;
+      background: #ffffff;
+      color: #09090b;
+    }
+
+    .btn-locked {
+      flex: 1.2;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-muted);
+    }
+
+    .btn-undo {
+      flex: 0.75;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-wash {
+      flex: 1;
+      background: var(--success-soft);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+    }
+
+    .btn-wash-primary {
+      flex: 1.5;
+      background: var(--success);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+    }
+
+    .empty-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: var(--bg-card-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+    }
+
+    .empty-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .empty-desc {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .empty-cta {
+      margin-top: 16px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Floating Bottom Add Button */
+    .fab-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      pointer-events: none;
+      padding: 12px 16px calc(var(--sab) + 14px);
+      background: linear-gradient(to top, rgba(9, 9, 11, 0.96) 55%, rgba(9, 9, 11, 0));
+    }
+
+    .fab-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .fab-btn {
+      pointer-events: auto;
+      min-height: 48px;
+      padding: 12px 20px;
+      border-radius: 16px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    @media (min-width: 560px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 500px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px 24px 0 0;
+      padding: 20px 20px calc(var(--sab) + 22px);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    @media (min-width: 560px) {
+      .modal-sheet {
+        border-radius: 24px;
+        padding-bottom: 22px;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: #ffffff;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: var(--accent);
+    }
+
+    .swatch-picker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .swatch-option {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+    }
+
+    .swatch-option.selected {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px var(--accent);
+      transform: scale(1.08);
+    }
+
+    .btn-primary-full {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .btn-secondary-full {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .btn-danger-full {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .helper-text {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin: 0 0 14px;
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 antialiased selection:bg-indigo-500 selection:text-white transition-colors duration-200">
+<body>
 
-  <!-- Sticky Top App Bar -->
-  <header class="sticky top-0 z-30 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-zinc-800/80 sticky-header">
-    <div class="max-w-lg mx-auto px-4 pb-3">
-      <div class="flex items-center justify-between gap-3">
+  <!-- =========================================================
+       STICKY HEADER: USER SWITCHER, CATEGORY SWITCHER & FILTERS
+       ========================================================= -->
+  <header class="app-header">
+    <div class="container">
+      <div class="header-top">
         <div>
-          <h1 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <span>Wardrobe Tracker</span>
-          </h1>
-          <!-- Sync Status Pill -->
-          <button id="syncStatusBtn" type="button" class="mt-1 inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700 transition">
-            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-            <span id="syncText">Local Mode (Tap to connect GitHub)</span>
+          <h1 class="app-title">Wardrobe Tracker</h1>
+          <button id="syncStatusBtn" type="button" class="sync-pill">
+            <span id="syncDot" class="sync-dot"></span>
+            <span id="syncText">Local Only (Tap to connect GitHub)</span>
           </button>
         </div>
 
-        <div class="flex items-center gap-2">
-          <!-- Manual Pull/Refresh Button -->
-          <button id="pullBtn" type="button" aria-label="Pull latest from GitHub" class="btn-press p-2.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-slate-200 dark:hover:bg-zinc-700 transition">
-            <svg id="pullIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <div class="header-actions">
+          <button id="syncNowBtn" type="button" class="icon-btn" aria-label="Sync Now with GitHub" title="Sync Now">
+            <svg id="syncNowIcon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
           </button>
 
-          <!-- Settings Button -->
-          <button id="openSettingsBtn" type="button" aria-label="GitHub Sync Settings" class="btn-press p-2.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-slate-200 dark:hover:bg-zinc-700 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button id="openSettingsBtn" type="button" class="icon-btn" aria-label="GitHub Sync Settings" title="Settings">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
@@ -105,1030 +903,346 @@
         </div>
       </div>
 
-      <!-- Summary Counters & Filter Tabs -->
-      <div class="mt-3 flex items-center gap-2">
-        <!-- Segmented User Switcher: Elie | Joey -->
-        <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 dark:bg-zinc-800 w-full">
-          <button type="button" data-user="elie" class="user-tab btn-press py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-sm">
-            <span>Elie</span>
-            <span id="badgeUserElie" class="px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white hidden">0</span>
-          </button>
-          <button type="button" data-user="joey" class="user-tab btn-press py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-500 dark:text-zinc-400">
-            <span>Joey</span>
-            <span id="badgeUserJoey" class="px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white hidden">0</span>
-          </button>
-        </div>
+      <!-- User Segmented Switcher: Elie | Joey -->
+      <div class="segmented-group" role="tablist" aria-label="Select User">
+        <button type="button" class="seg-btn active-user" data-user="elie">
+          <span>Elie</span>
+          <span id="badgeUserElie" class="badge-count hidden">0</span>
+        </button>
+        <button type="button" class="seg-btn" data-user="joey">
+          <span>Joey</span>
+          <span id="badgeUserJoey" class="badge-count hidden">0</span>
+        </button>
       </div>
 
-      <!-- Segmented Category Switcher: Pants | Sweaters -->
-      <div class="mt-2 flex items-center gap-2">
-        <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-100/80 dark:bg-zinc-800/80 w-full border border-slate-200/60 dark:border-zinc-700/50">
-          <button type="button" data-category="pants" class="category-tab btn-press py-1.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-sm">
-            <span>Pants</span>
-            <span id="badgeCatPants" class="px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white hidden">0</span>
-          </button>
-          <button type="button" data-category="sweaters" class="category-tab btn-press py-1.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-zinc-300">
-            <span>Sweaters</span>
-            <span id="badgeCatSweaters" class="px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white hidden">0</span>
-          </button>
-        </div>
+      <!-- Category Segmented Switcher: Pants | Sweaters -->
+      <div class="segmented-group" role="tablist" aria-label="Select Category">
+        <button type="button" class="seg-btn active-cat" data-category="pants">
+          <span>Pants</span>
+          <span id="badgeCatPants" class="badge-count hidden">0</span>
+        </button>
+        <button type="button" class="seg-btn" data-category="sweaters">
+          <span>Sweaters</span>
+          <span id="badgeCatSweaters" class="badge-count hidden">0</span>
+        </button>
       </div>
 
-      <div class="mt-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
-        <button data-filter="all" class="filter-tab btn-press flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition bg-slate-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm">
+      <!-- Status Filter Row -->
+      <div class="filter-row">
+        <button type="button" class="filter-btn active" data-filter="all">
           All (<span id="countAll">0</span>)
         </button>
-        <button data-filter="ready" class="filter-tab btn-press flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+        <button type="button" class="filter-btn" data-filter="ready">
           Ready (<span id="countReady">0</span>)
         </button>
-        <button data-filter="blocked" class="filter-tab btn-press flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
-          Wash Ready (<span id="countBlocked">0</span>)
+        <button type="button" class="filter-btn" data-filter="blocked">
+          Needs Wash (<span id="countBlocked">0</span>)
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Content Container -->
-  <main class="max-w-lg mx-auto px-4 pt-4">
-    <!-- Toast / Inline Notification Banner -->
-    <div id="toastBanner" class="hidden mb-4 p-3.5 rounded-2xl text-sm font-medium flex items-center justify-between gap-3 shadow-sm transition-all">
+  <!-- =========================================================
+       MAIN CONTENT: TOASTS, BULK WASH & BRAND ACCORDIONS
+       ========================================================= -->
+  <main class="container main-content">
+    <!-- Toast Message Banner -->
+    <div id="toastBanner" class="toast info hidden" role="status">
       <span id="toastMessage"></span>
-      <button id="closeToastBtn" type="button" class="text-current opacity-70 hover:opacity-100 font-bold px-1">&times;</button>
+      <button id="closeToastBtn" type="button" aria-label="Dismiss message" style="font-size:18px;font-weight:800;padding:0 4px;">&times;</button>
     </div>
 
-    <!-- Bulk Wash All Banner (Appears when 2+ items reach max wears) -->
-    <div id="bulkWashBar" class="hidden mb-3.5 p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/70 flex items-center justify-between gap-3">
-      <span id="bulkWashText" class="text-xs font-semibold text-rose-800 dark:text-rose-200">2 items ready to wash</span>
-      <button id="washAllReadyBtn" type="button" class="btn-press px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition">
-        Wash All Ready
-      </button>
+    <!-- Bulk Wash Ready Banner -->
+    <div id="bulkWashBar" class="bulk-wash-bar hidden">
+      <span id="bulkWashText" class="bulk-wash-text">2 items ready to wash</span>
+      <button id="washAllReadyBtn" type="button" class="bulk-wash-btn">Wash All Ready</button>
     </div>
 
-    <!-- Brand Section Header + Expand/Collapse All Control -->
-    <div id="brandToolbar" class="hidden mb-2.5 flex items-center justify-between px-1">
-      <span id="brandSummaryLabel" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">By Brand</span>
-      <button id="toggleAllBrandsBtn" type="button" class="btn-press text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 py-1 px-2 rounded-lg transition">
-        Expand All
-      </button>
+    <!-- Brand Accordion Toolbar -->
+    <div id="brandToolbar" class="brand-toolbar hidden">
+      <span id="brandSummaryLabel" class="brand-summary">0 Brands • 0 Items</span>
+      <button id="toggleAllBrandsBtn" type="button" class="expand-all-btn">Expand All</button>
     </div>
 
-    <!-- Clothing Cards List (Grouped by Brand Accordions) -->
-    <div id="wardrobeList" class="space-y-3">
-      <!-- Brand accordions injected dynamically by JS -->
-    </div>
+    <!-- Brand Accordions Container -->
+    <div id="wardrobeList" class="brand-list"></div>
 
     <!-- Empty State -->
-    <div id="emptyState" class="hidden text-center py-14 px-6 bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200/70 dark:border-zinc-800">
-      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-400">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-icon">
+        <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
         </svg>
       </div>
-      <h3 id="emptyStateTitle" class="text-base font-bold text-slate-900 dark:text-white">No clothes in this view</h3>
-      <p id="emptyStateDesc" class="text-sm text-slate-500 dark:text-zinc-400 mt-1">Switch filter tabs or tap "+ Add Item" below to add a new garment.</p>
-      <button id="emptyAddBtn" type="button" class="mt-4 btn-press inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs shadow-sm transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <h3 id="emptyTitle" class="empty-title">No items yet</h3>
+      <p id="emptyDesc" class="empty-desc">Tap below to add your first item.</p>
+      <button id="emptyAddBtn" type="button" class="empty-cta">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
         </svg>
-        <span id="emptyAddBtnText">+ Add Sweater</span>
+        <span id="emptyAddText">+ Add Sweater</span>
       </button>
     </div>
   </main>
 
-  <!-- Floating Bottom Action Bar -->
-  <div class="fixed bottom-0 inset-x-0 z-30 pointer-events-none pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] pt-4 bg-gradient-to-t from-slate-50 via-slate-50/90 to-transparent dark:from-zinc-950 dark:via-zinc-950/90">
-    <div class="max-w-lg mx-auto px-4 flex justify-end">
-      <button id="openAddModalBtn" type="button" class="pointer-events-auto btn-press inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+  <!-- Floating Bottom Action Button -->
+  <div class="fab-bar">
+    <div class="fab-inner">
+      <button id="openAddModalBtn" type="button" class="fab-btn">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
         </svg>
-        <span id="fabAddLabel">Add Pants</span>
+        <span id="fabAddLabel">+ Add Pants</span>
       </button>
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- MODAL 1: ADD / EDIT GARMENT MODAL                         -->
-  <!-- ========================================================= -->
-  <div id="itemModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="w-full max-w-lg bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-zinc-800 p-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <h2 id="itemModalTitle" class="text-lg font-bold text-slate-900 dark:text-white">Add Clothing Item</h2>
-        <button id="closeItemModalBtn" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-500 hover:text-slate-800 dark:hover:text-white">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+  <!-- =========================================================
+       MODAL 1: ADD NEW ITEM
+       ========================================================= -->
+  <div id="addModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="addModalTitle" class="modal-title">Add Pants</h2>
+        <button id="closeAddModalBtn" type="button" class="icon-btn" aria-label="Close modal">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <form id="itemForm" class="space-y-4">
-        <input type="hidden" id="editItemId" value="" />
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="itemUser" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1.5">User</label>
-            <select id="itemUser" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-zinc-950 text-slate-900 dark:text-white text-base outline-none transition">
+      <form id="addItemForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="addItemUser" class="form-label">User</label>
+            <select id="addItemUser" class="form-select">
               <option value="elie">Elie</option>
               <option value="joey">Joey</option>
             </select>
           </div>
-
-          <div>
-            <label for="itemCategory" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1.5">Category</label>
-            <select id="itemCategory" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-zinc-950 text-slate-900 dark:text-white text-base outline-none transition">
+          <div class="form-group">
+            <label for="addItemCategory" class="form-label">Category</label>
+            <select id="addItemCategory" class="form-select">
               <option value="pants">Pants</option>
               <option value="sweaters">Sweaters</option>
             </select>
           </div>
         </div>
 
-        <div>
-          <label for="itemBrand" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1.5">Brand / Style</label>
-          <!-- Quick-Select Brand Pills -->
-          <div id="brandQuickPills" class="flex flex-wrap gap-1.5 mb-2">
-            <button type="button" data-brand-preset="J.Crew" class="brand-preset-pill btn-press px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-indigo-100 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200/70 dark:border-zinc-700/70 transition">J.Crew</button>
-            <button type="button" data-brand-preset="Banana Republic" class="brand-preset-pill btn-press px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-indigo-100 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200/70 dark:border-zinc-700/70 transition">Banana Republic</button>
-            <button type="button" data-brand-preset="DKNY" class="brand-preset-pill btn-press px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-indigo-100 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200/70 dark:border-zinc-700/70 transition">DKNY</button>
-            <button type="button" data-brand-preset="Abercrombie" class="brand-preset-pill btn-press px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-indigo-100 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200/70 dark:border-zinc-700/70 transition">Abercrombie</button>
-          </div>
-          <input id="itemBrand" type="text" required placeholder="e.g., J.Crew, DKNY, Banana Republic" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-zinc-950 text-slate-900 dark:text-white text-base outline-none transition" />
+        <div class="form-group">
+          <label for="addBrandSelect" class="form-label">Brand</label>
+          <select id="addBrandSelect" class="form-select">
+            <option value="J.Crew">J.Crew</option>
+            <option value="Banana Republic">Banana Republic</option>
+            <option value="DKNY">DKNY</option>
+            <option value="Abercrombie">Abercrombie</option>
+            <option value="__custom__">+ Custom Brand...</option>
+          </select>
         </div>
 
-        <div class="grid grid-cols-3 gap-3">
-          <div class="col-span-2">
-            <label for="itemColor" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1.5">Color / Wash</label>
-            <input id="itemColor" type="text" required placeholder="e.g., Olive Green, Jeans" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-zinc-950 text-slate-900 dark:text-white text-base outline-none transition" />
-          </div>
-
-          <div>
-            <label for="itemMaxWears" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1.5">Max Wears</label>
-            <input id="itemMaxWears" type="number" min="1" max="50" value="10" required class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-zinc-950 text-slate-900 dark:text-white text-base outline-none transition" />
-          </div>
+        <div id="customBrandGroup" class="form-group hidden">
+          <label for="addCustomBrand" class="form-label">Custom Brand Name</label>
+          <input id="addCustomBrand" type="text" class="form-input" placeholder="e.g., Ralph Lauren, Zara, Uniqlo" />
         </div>
 
-        <div class="pt-2 flex items-center gap-3">
-          <button id="deleteItemBtn" type="button" class="hidden btn-press px-4 py-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 font-semibold text-sm hover:bg-rose-100 dark:hover:bg-rose-900/60 transition">
-            Delete
-          </button>
-          <button type="submit" class="btn-press flex-1 py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-md transition">
-            Save Item
-          </button>
+        <div class="form-group">
+          <label for="addItemName" class="form-label">Item Name / Color</label>
+          <input id="addItemName" type="text" class="form-input" required placeholder="e.g., Navy Crewneck, Olive Chino" />
         </div>
+
+        <div class="form-group">
+          <label class="form-label">Color Swatch</label>
+          <div id="swatchPicker" class="swatch-picker-row"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="addMaxWears" class="form-label">Max Wears Before Wash</label>
+          <input id="addMaxWears" type="number" min="1" max="50" value="10" required class="form-input" />
+        </div>
+
+        <button type="submit" class="btn-primary-full">Save Item</button>
       </form>
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- MODAL 2: GITHUB CLOUD SYNC SETTINGS                       -->
-  <!-- ========================================================= -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-zinc-800 p-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] shadow-2xl">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-lg font-bold text-slate-900 dark:text-white">GitHub Storage Settings</h2>
-        <button id="closeSettingsModalBtn" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-500 hover:text-slate-800 dark:hover:text-white">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+  <!-- =========================================================
+       MODAL 2: DELETE CONFIRMATION (SAFE, ZERO confirm())
+       ========================================================= -->
+  <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="deleteModalTitle" class="modal-title">Remove Item?</h2>
+        <button id="closeDeleteModalBtn" type="button" class="icon-btn" aria-label="Close modal">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p id="deleteConfirmText" class="helper-text">Are you sure you want to delete this item?</p>
+      <button id="confirmDeleteBtn" type="button" class="btn-danger-full">Yes, Delete Item</button>
+      <button id="cancelDeleteBtn" type="button" class="btn-secondary-full">Cancel</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: GITHUB CLOUD SYNC SETTINGS
+       ========================================================= -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle" class="modal-title">GitHub Repo Sync</h2>
+        <button id="closeSettingsModalBtn" type="button" class="icon-btn" aria-label="Close modal">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <p class="text-xs text-slate-500 dark:text-zinc-400 mb-4 leading-relaxed">
-        Connect a GitHub repository so every wear count is saved automatically in your repo as a JSON file. Your token is saved privately on this iPhone.
+      <p class="helper-text">
+        Save wear counts automatically to <strong>wardrobe-data.json</strong> inside your GitHub repository. Your token is stored privately on this device.
       </p>
 
-      <form id="settingsForm" class="space-y-3.5">
-        <div>
-          <label for="ghOwner" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1">GitHub Username</label>
-          <input id="ghOwner" type="text" placeholder="e.g., alexsmith" autocomplete="off" autocapitalize="none" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-indigo-500 text-slate-900 dark:text-white text-sm outline-none" />
+      <form id="settingsForm">
+        <div class="form-group">
+          <label for="ghOwner" class="form-label">GitHub Username</label>
+          <input id="ghOwner" type="text" class="form-input" placeholder="e.g., eliesmith" autocomplete="off" autocapitalize="none" />
         </div>
 
-        <div>
-          <label for="ghRepo" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1">Repository Name</label>
-          <input id="ghRepo" type="text" placeholder="e.g., wardrobe-tracker" autocomplete="off" autocapitalize="none" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-indigo-500 text-slate-900 dark:text-white text-sm outline-none" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ghRepo" class="form-label">Repository Name</label>
+            <input id="ghRepo" type="text" class="form-input" placeholder="wardrobe-tracker" autocomplete="off" autocapitalize="none" />
+          </div>
+          <div class="form-group">
+            <label for="ghBranch" class="form-label">Branch</label>
+            <input id="ghBranch" type="text" class="form-input" value="main" placeholder="main" autocomplete="off" autocapitalize="none" />
+          </div>
         </div>
 
-        <div>
-          <label for="ghPath" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1">Data File Path</label>
-          <input id="ghPath" type="text" value="wardrobe-data.json" placeholder="wardrobe-data.json" autocomplete="off" autocapitalize="none" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-indigo-500 text-slate-900 dark:text-white text-sm outline-none" />
+        <div class="form-group">
+          <label for="ghToken" class="form-label">Personal Access Token</label>
+          <input id="ghToken" type="password" class="form-input" placeholder="ghp_xxxxxxxxxxxx or github_pat_xxxx" autocomplete="off" />
         </div>
 
-        <div>
-          <label for="ghToken" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1">Personal Access Token (Classic or Fine-Grained)</label>
-          <input id="ghToken" type="password" placeholder="ghp_xxxxxxxxxxxx or github_pat_xxxx" autocomplete="off" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-indigo-500 text-slate-900 dark:text-white text-sm outline-none" />
-        </div>
-
-        <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
-          <button type="submit" class="btn-press flex-1 py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-md transition">
-            Save &amp; Sync Now
-          </button>
-          <button id="resetDefaultsBtn" type="button" class="btn-press py-3.5 px-4 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 font-semibold text-xs hover:bg-slate-200 dark:hover:bg-zinc-700 transition">
-            Reset Elie &amp; Joey Defaults
-          </button>
-        </div>
+        <button type="submit" class="btn-primary-full">Save &amp; Sync Now</button>
+        <button id="restoreDefaultsBtn" type="button" class="btn-secondary-full">Restore Default Inventory</button>
       </form>
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- APPLICATION LOGIC & GITHUB REST API SYNC                  -->
-  <!-- ========================================================= -->
+  <!-- =========================================================
+       BULLETPROOF APPLICATION LOGIC
+       ========================================================= -->
   <script>
-    (function () {
+    document.addEventListener('DOMContentLoaded', () => {
       'use strict';
 
-      // Storage Keys
-      const STORAGE_ITEMS_KEY = 'wardrobe_tracker_users_v2';
-      const LEGACY_ITEMS_KEY = 'wardrobe_tracker_items_v1';
-      const STORAGE_ACTIVE_USER_KEY = 'wardrobe_tracker_active_user_v1';
-      const STORAGE_ACTIVE_CAT_KEY = 'wardrobe_tracker_active_cat_v1';
-      const STORAGE_CONFIG_KEY = 'wardrobe_tracker_gh_config_v1';
-      const STORAGE_EXPANDED_BRANDS_KEY = 'wardrobe_tracker_expanded_brands_v1';
-      const STORAGE_LINEN_MIGRATED_KEY = 'wardrobe_tracker_linen_merged_v1';
+      /* ---------------------------------------------------------
+         1. CONSTANTS & EXACT PRELOADED INVENTORY
+         --------------------------------------------------------- */
+      const STORAGE_DATA_KEY = 'wardrobe_tracker_data_v3';
+      const LEGACY_V2_KEY = 'wardrobe_tracker_users_v2';
+      const LEGACY_V1_KEY = 'wardrobe_tracker_items_v1';
+      const STORAGE_UI_KEY = 'wardrobe_tracker_ui_v3';
+      const STORAGE_GH_KEY = 'wardrobe_tracker_gh_v3';
+      const DATA_FILE_PATH = 'wardrobe-data.json';
 
-      // Default Wardrobes for Elie & Joey (Pants preloaded; Sweaters ready to add)
-      const DEFAULT_WARDROBES = {
-        elie: [
-          { id: 'elie-1', category: 'pants', brand: 'J.Crew', color: 'Black', wears: 0, maxWears: 10 },
-          { id: 'elie-2', category: 'pants', brand: 'J.Crew', color: 'Olive Green', wears: 0, maxWears: 10 },
-          { id: 'elie-3', category: 'pants', brand: 'J.Crew', color: 'Light Blue', wears: 0, maxWears: 10 },
-          { id: 'elie-4', category: 'pants', brand: 'Banana Republic', color: 'Cream', wears: 0, maxWears: 10 },
-          { id: 'elie-5', category: 'pants', brand: 'Banana Republic', color: 'Grey', wears: 0, maxWears: 10 },
-          { id: 'elie-6', category: 'pants', brand: 'DKNY', color: 'Blue Navy', wears: 0, maxWears: 10 },
-          { id: 'elie-7', category: 'pants', brand: 'DKNY', color: 'Jeans', wears: 0, maxWears: 10 },
-          { id: 'elie-9', category: 'pants', brand: 'Banana Republic', color: 'Baggy Linen Cream', wears: 0, maxWears: 10 },
-          { id: 'elie-10', category: 'pants', brand: 'Abercrombie', color: 'Black', wears: 0, maxWears: 10 },
-          { id: 'elie-11', category: 'pants', brand: 'Abercrombie', color: 'Brown', wears: 0, maxWears: 10 },
-        ],
-        joey: [
-          { id: 'joey-1', category: 'pants', brand: 'J.Crew', color: 'Black', wears: 0, maxWears: 10 },
-          { id: 'joey-2', category: 'pants', brand: 'J.Crew', color: 'Khaki', wears: 0, maxWears: 10 },
-          { id: 'joey-3', category: 'pants', brand: 'J.Crew', color: 'Blue Navy', wears: 0, maxWears: 10 },
-          { id: 'joey-4', category: 'pants', brand: 'J.Crew', color: 'Grey', wears: 0, maxWears: 10 },
-          { id: 'joey-5', category: 'pants', brand: 'J.Crew', color: 'Stone', wears: 0, maxWears: 10 },
-          { id: 'joey-6', category: 'pants', brand: 'DKNY', color: 'Brown', wears: 0, maxWears: 10 },
-          { id: 'joey-7', category: 'pants', brand: 'DKNY', color: 'Blue Jeans', wears: 0, maxWears: 10 },
-        ],
-      };
+      const SWATCH_PALETTE = [
+        { name: 'Black', hex: '#18181b' },
+        { name: 'Navy', hex: '#1e3a8a' },
+        { name: 'Blue Jeans', hex: '#3b82f6' },
+        { name: 'Light Blue', hex: '#7dd3fc' },
+        { name: 'Olive Green', hex: '#4d5d33' },
+        { name: 'Brown', hex: '#5c3a21' },
+        { name: 'Khaki', hex: '#c3b091' },
+        { name: 'Stone', hex: '#d6d3cd' },
+        { name: 'Cream', hex: '#f5f0e1' },
+        { name: 'Grey', hex: '#71717a' },
+        { name: 'Burgundy', hex: '#7f1d1d' },
+        { name: 'White', hex: '#f8fafc' }
+      ];
 
-      // App State
-      let wardrobes = {
-        elie: [],
-        joey: [],
+      function createDefaultData() {
+        return {
+          elie: [
+            { id: 'elie-p-1', category: 'pants', brand: 'J.Crew', name: 'Black', colorHex: '#18181b', wears: 0, maxWears: 10 },
+            { id: 'elie-p-2', category: 'pants', brand: 'J.Crew', name: 'Olive Green', colorHex: '#4d5d33', wears: 0, maxWears: 10 },
+            { id: 'elie-p-3', category: 'pants', brand: 'J.Crew', name: 'Light Blue', colorHex: '#7dd3fc', wears: 0, maxWears: 10 },
+            { id: 'elie-p-4', category: 'pants', brand: 'Banana Republic', name: 'Cream', colorHex: '#f5f0e1', wears: 0, maxWears: 10 },
+            { id: 'elie-p-5', category: 'pants', brand: 'Banana Republic', name: 'Grey', colorHex: '#71717a', wears: 0, maxWears: 10 },
+            { id: 'elie-p-6', category: 'pants', brand: 'Banana Republic', name: 'Baggy Linen Cream', colorHex: '#efe6d0', wears: 0, maxWears: 10 },
+            { id: 'elie-p-7', category: 'pants', brand: 'DKNY', name: 'Blue Navy', colorHex: '#1e3a8a', wears: 0, maxWears: 10 },
+            { id: 'elie-p-8', category: 'pants', brand: 'DKNY', name: 'Jeans', colorHex: '#3b82f6', wears: 0, maxWears: 10 },
+            { id: 'elie-p-9', category: 'pants', brand: 'Abercrombie', name: 'Black', colorHex: '#18181b', wears: 0, maxWears: 10 },
+            { id: 'elie-p-10', category: 'pants', brand: 'Abercrombie', name: 'Brown', colorHex: '#5c3a21', wears: 0, maxWears: 10 }
+          ],
+          joey: [
+            { id: 'joey-p-1', category: 'pants', brand: 'J.Crew', name: 'Black', colorHex: '#18181b', wears: 0, maxWears: 10 },
+            { id: 'joey-p-2', category: 'pants', brand: 'J.Crew', name: 'Khaki', colorHex: '#c3b091', wears: 0, maxWears: 10 },
+            { id: 'joey-p-3', category: 'pants', brand: 'J.Crew', name: 'Blue Navy', colorHex: '#1e3a8a', wears: 0, maxWears: 10 },
+            { id: 'joey-p-4', category: 'pants', brand: 'J.Crew', name: 'Grey', colorHex: '#71717a', wears: 0, maxWears: 10 },
+            { id: 'joey-p-5', category: 'pants', brand: 'J.Crew', name: 'Stone', colorHex: '#d6d3cd', wears: 0, maxWears: 10 },
+            { id: 'joey-p-6', category: 'pants', brand: 'DKNY', name: 'Brown', colorHex: '#5c3a21', wears: 0, maxWears: 10 },
+            { id: 'joey-p-7', category: 'pants', brand: 'DKNY', name: 'Blue Jeans', colorHex: '#3b82f6', wears: 0, maxWears: 10 }
+          ]
+        };
+      }
+
+      /* ---------------------------------------------------------
+         2. STATE VARIABLES
+         --------------------------------------------------------- */
+      let data = createDefaultData();
+      let uiState = {
+        user: 'elie',
+        category: 'pants',
+        filter: 'all',
+        expandedBrands: {
+          'elie:pants:j.crew': true
+        }
       };
-      let currentUser = 'elie'; // 'elie' | 'joey'
-      let currentCategory = 'pants'; // 'pants' | 'sweaters'
-      let currentFilter = 'all'; // 'all' | 'ready' | 'blocked'
-      let expandedBrands = {}; // { "elie:pants:j.crew": true }
       let ghConfig = {
         owner: '',
         repo: '',
-        path: 'wardrobe-data.json',
-        token: '',
+        branch: 'main',
+        token: ''
       };
+      let selectedSwatchHex = SWATCH_PALETTE[0].hex;
+      let pendingDeleteId = null;
       let isSyncing = false;
-      let pendingSync = false;
+      let queuedPush = false;
+      let toastTimer = null;
 
-      // DOM References
-      const wardrobeListEl = document.getElementById('wardrobeList');
-      const brandToolbarEl = document.getElementById('brandToolbar');
-      const brandSummaryLabelEl = document.getElementById('brandSummaryLabel');
-      const toggleAllBrandsBtnEl = document.getElementById('toggleAllBrandsBtn');
-      const emptyStateEl = document.getElementById('emptyState');
-      const emptyStateTitleEl = document.getElementById('emptyStateTitle');
-      const emptyStateDescEl = document.getElementById('emptyStateDesc');
-      const emptyAddBtnEl = document.getElementById('emptyAddBtn');
-      const emptyAddBtnTextEl = document.getElementById('emptyAddBtnText');
-      const fabAddLabelEl = document.getElementById('fabAddLabel');
-      const countAllEl = document.getElementById('countAll');
-      const countReadyEl = document.getElementById('countReady');
-      const countBlockedEl = document.getElementById('countBlocked');
-      const badgeUserElieEl = document.getElementById('badgeUserElie');
-      const badgeUserJoeyEl = document.getElementById('badgeUserJoey');
-      const badgeCatPantsEl = document.getElementById('badgeCatPants');
-      const badgeCatSweatersEl = document.getElementById('badgeCatSweaters');
-      const bulkWashBarEl = document.getElementById('bulkWashBar');
-      const bulkWashTextEl = document.getElementById('bulkWashText');
-      const syncDotEl = document.getElementById('syncDot');
-      const syncTextEl = document.getElementById('syncText');
-      const pullIconEl = document.getElementById('pullIcon');
-
-      const toastBannerEl = document.getElementById('toastBanner');
-      const toastMessageEl = document.getElementById('toastMessage');
-
-      // Modals
-      const itemModalEl = document.getElementById('itemModal');
-      const itemModalTitleEl = document.getElementById('itemModalTitle');
-      const itemFormEl = document.getElementById('itemForm');
-      const editItemIdEl = document.getElementById('editItemId');
-      const itemUserEl = document.getElementById('itemUser');
-      const itemCategoryEl = document.getElementById('itemCategory');
-      const itemBrandEl = document.getElementById('itemBrand');
-      const itemColorEl = document.getElementById('itemColor');
-      const itemMaxWearsEl = document.getElementById('itemMaxWears');
-      const deleteItemBtnEl = document.getElementById('deleteItemBtn');
-
-      const settingsModalEl = document.getElementById('settingsModal');
-      const settingsFormEl = document.getElementById('settingsForm');
-      const ghOwnerEl = document.getElementById('ghOwner');
-      const ghRepoEl = document.getElementById('ghRepo');
-      const ghPathEl = document.getElementById('ghPath');
-      const ghTokenEl = document.getElementById('ghToken');
-
-      // Normalize Brand Name so variations group cleanly together
-      function normalizeBrandDisplay(rawBrand) {
-        const b = String(rawBrand || '').trim();
-        const lower = b.toLowerCase();
+      /* ---------------------------------------------------------
+         3. COLOR & BRAND NORMALIZATION HELPERS
+         --------------------------------------------------------- */
+      function normalizeBrand(raw) {
+        const clean = String(raw || '').trim();
+        const lower = clean.toLowerCase();
         if (lower === 'jcrew' || lower === 'j crew' || lower === 'j.crew' || lower === 'j. crew') return 'J.Crew';
         if (lower.startsWith('banana republic')) return 'Banana Republic';
         if (lower === 'dkny' || lower === 'dony') return 'DKNY';
         if (lower === 'abercrombie' || lower === 'abercrombie & fitch' || lower === 'a&f') return 'Abercrombie';
-        return b || 'Other';
+        return clean || 'Other';
       }
 
-      function getBrandAccordionKey(brandName, user = currentUser, category = currentCategory) {
-        return `${user}:${category}:${normalizeBrandDisplay(brandName).toLowerCase()}`;
+      function inferColorHex(nameStr) {
+        const s = String(nameStr || '').toLowerCase();
+        if (s.includes('olive')) return '#4d5d33';
+        if (s.includes('light blue')) return '#7dd3fc';
+        if (s.includes('navy')) return '#1e3a8a';
+        if (s.includes('jean') || s.includes('blue')) return '#3b82f6';
+        if (s.includes('khaki')) return '#c3b091';
+        if (s.includes('stone')) return '#d6d3cd';
+        if (s.includes('cream') || s.includes('linen')) return '#f5f0e1';
+        if (s.includes('white')) return '#f8fafc';
+        if (s.includes('brown')) return '#5c3a21';
+        if (s.includes('grey') || s.includes('gray')) return '#71717a';
+        if (s.includes('black')) return '#18181b';
+        return '#6366f1';
       }
 
-      function saveExpandedBrands() {
-        try {
-          localStorage.setItem(STORAGE_EXPANDED_BRANDS_KEY, JSON.stringify(expandedBrands));
-        } catch (err) {
-          console.error('Failed saving expanded brands:', err);
-        }
-      }
-
-      // Custom Crisp Inline SVG Brand Logo Badges
-      function getBrandLogoSvg(brandName) {
-        const norm = normalizeBrandDisplay(brandName).toLowerCase();
-
-        // J.CREW Classic Heritage Serif Wordmark Emblem
-        if (norm === 'j.crew') {
-          return `
-            <div class="w-14 h-9 rounded-xl bg-slate-900 dark:bg-zinc-950 border border-slate-700/80 dark:border-zinc-700 flex items-center justify-center shrink-0 shadow-inner px-1.5" aria-hidden="true">
-              <svg viewBox="0 0 110 34" class="w-full h-auto" fill="none">
-                <rect x="1.5" y="1.5" width="107" height="31" rx="5" stroke="#e2e8f0" stroke-opacity="0.35" stroke-width="1.2"/>
-                <text x="55" y="22.5" text-anchor="middle" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="16" letter-spacing="1.6">J.CREW</text>
-              </svg>
-            </div>
-          `;
-        }
-
-        // BANANA REPUBLIC Minimalist Architectural Monogram & Arch Emblem
-        if (norm === 'banana republic') {
-          return `
-            <div class="w-14 h-9 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 flex items-center justify-center shrink-0 shadow-inner px-1" aria-hidden="true">
-              <svg viewBox="0 0 110 36" class="w-full h-auto" fill="none">
-                <circle cx="55" cy="18" r="14.5" stroke="currentColor" class="text-stone-800 dark:text-stone-200" stroke-width="1.3"/>
-                <text x="55" y="21.5" text-anchor="middle" fill="currentColor" class="text-stone-900 dark:text-stone-100" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="12.5" letter-spacing="1.2">BR</text>
-              </svg>
-            </div>
-          `;
-        }
-
-        // DKNY Bold Condensed Urban Stacked/Rectangular Badge
-        if (norm === 'dkny') {
-          return `
-            <div class="w-14 h-9 rounded-xl bg-zinc-950 dark:bg-black border border-zinc-700 flex items-center justify-center shrink-0 shadow-inner px-1.5" aria-hidden="true">
-              <svg viewBox="0 0 110 34" class="w-full h-auto" fill="none">
-                <rect x="4" y="4" width="102" height="26" rx="3" fill="#ffffff"/>
-                <text x="55" y="23.5" text-anchor="middle" fill="#09090b" font-family="'Arial Black', Impact, Inter, sans-serif" font-weight="900" font-size="18.5" letter-spacing="2.2">DKNY</text>
-              </svg>
-            </div>
-          `;
-        }
-
-        // ABERCROMBIE & FITCH Heritage Crest & Moose Antler/Monogram Badge
-        if (norm === 'abercrombie') {
-          return `
-            <div class="w-14 h-9 rounded-xl bg-[#3b2314] border border-amber-900/70 flex items-center justify-center shrink-0 shadow-inner px-1" aria-hidden="true">
-              <svg viewBox="0 0 110 36" class="w-full h-auto" fill="none">
-                <path d="M35 8 C31 5, 27 7, 29 11 C25 11, 25 15, 30 15 L36 14" stroke="#f5deb3" stroke-width="1.4" stroke-linecap="round"/>
-                <path d="M75 8 C79 5, 83 7, 81 11 C85 11, 85 15, 80 15 L74 14" stroke="#f5deb3" stroke-width="1.4" stroke-linecap="round"/>
-                <text x="55" y="23" text-anchor="middle" fill="#fdf6e3" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="14" letter-spacing="1.2">A&amp;F</text>
-                <line x1="34" y1="28" x2="76" y2="28" stroke="#f5deb3" stroke-opacity="0.45" stroke-width="1"/>
-              </svg>
-            </div>
-          `;
-        }
-
-        // Fallback Stylized Wardrobe Hanger/Tag Emblem for Any Custom Brand
-        const initials = normalizeBrandDisplay(brandName)
-          .split(/\s+/)
-          .slice(0, 2)
-          .map((w) => w[0] || '')
-          .join('')
-          .toUpperCase() || 'BR';
-
-        return `
-          <div class="w-14 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200 dark:border-indigo-800/70 flex items-center justify-center shrink-0 shadow-inner px-1" aria-hidden="true">
-            <svg viewBox="0 0 110 36" class="w-full h-auto" fill="none">
-              <path d="M51 9a4 4 0 1 1 7.2 2.4L55 14l-13 8.5h26L55 14" stroke="currentColor" class="text-indigo-500 dark:text-indigo-400" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
-              <text x="55" y="25" text-anchor="middle" fill="currentColor" class="text-indigo-700 dark:text-indigo-200" font-family="Inter, sans-serif" font-weight="800" font-size="13.5" letter-spacing="1">${escapeHtml(initials)}</text>
-            </svg>
-          </div>
-        `;
-      }
-
-      // Visual Color Swatch Helper
-      // Normalize & Upgrade Legacy Data (Fixes DONY -> DKNY, normalizes brands, merges Elie's duplicate linen into Baggy Linen Cream)
-      function normalizeAndMigrateData(raw) {
-        let changed = false;
-
-        const normalizeItem = (item) => {
-          const updated = { ...item };
-          const rawBrand = String(updated.brand || '').trim();
-          const lowerBrand = rawBrand.toLowerCase();
-
-          if (lowerBrand === 'banana republic (baggy linen)') {
-            updated.brand = 'Banana Republic';
-            const cleanColor = String(updated.color || '').trim();
-            if (cleanColor && !cleanColor.toLowerCase().startsWith('baggy linen')) {
-              updated.color = `Baggy Linen ${cleanColor}`;
-            }
-            changed = true;
-          } else {
-            const normBrand = normalizeBrandDisplay(rawBrand);
-            if (normBrand !== rawBrand) {
-              updated.brand = normBrand;
-              changed = true;
-            }
-          }
-
-          const validCat = updated.category === 'sweaters' ? 'sweaters' : 'pants';
-          if (updated.category !== validCat) {
-            updated.category = validCat;
-            changed = true;
-          }
-          return updated;
-        };
-
-        // One-time merge of Elie's legacy duplicate Baggy Linen White + Baggy Linen Cream -> single Baggy Linen Cream
-        const cleanElieLinen = (list) => {
-          let alreadyMerged = false;
-          try {
-            alreadyMerged = localStorage.getItem(STORAGE_LINEN_MIGRATED_KEY) === '1';
-          } catch (e) {}
-
-          const whiteIdx = list.findIndex(
-            (i) =>
-              (i.category || 'pants') === 'pants' &&
-              normalizeBrandDisplay(i.brand) === 'Banana Republic' &&
-              String(i.color || '').trim().toLowerCase() === 'baggy linen white'
-          );
-
-          if (whiteIdx === -1) {
-            if (!alreadyMerged) {
-              try {
-                localStorage.setItem(STORAGE_LINEN_MIGRATED_KEY, '1');
-              } catch (e) {}
-            }
-            return list;
-          }
-
-          const whiteItem = list[whiteIdx];
-          const creamItem = list.find(
-            (i) =>
-              (i.category || 'pants') === 'pants' &&
-              normalizeBrandDisplay(i.brand) === 'Banana Republic' &&
-              String(i.color || '').trim().toLowerCase() === 'baggy linen cream'
-          );
-
-          if (creamItem) {
-            // Preserve highest wear count between the two before removing duplicate
-            creamItem.wears = Math.max(creamItem.wears || 0, whiteItem.wears || 0);
-            list.splice(whiteIdx, 1);
-          } else {
-            whiteItem.color = 'Baggy Linen Cream';
-          }
-
-          changed = true;
-          try {
-            localStorage.setItem(STORAGE_LINEN_MIGRATED_KEY, '1');
-          } catch (e) {}
-          return list;
-        };
-
-        // Case 1: Legacy single array from v1 (belongs to Elie as pants; preserves wear counts)
-        if (Array.isArray(raw)) {
-          const migratedElie = cleanElieLinen(raw.map(normalizeItem));
-          return {
-            migrated: true,
-            data: {
-              elie: migratedElie.length > 0 ? migratedElie : JSON.parse(JSON.stringify(DEFAULT_WARDROBES.elie)),
-              joey: JSON.parse(JSON.stringify(DEFAULT_WARDROBES.joey)),
-            },
-          };
-        }
-
-        // Case 2: Multi-user object { elie: [...], joey: [...] }
-        if (raw && typeof raw === 'object') {
-          const elieList = Array.isArray(raw.elie)
-            ? cleanElieLinen(raw.elie.map(normalizeItem))
-            : JSON.parse(JSON.stringify(DEFAULT_WARDROBES.elie));
-
-          const joeyList = Array.isArray(raw.joey)
-            ? raw.joey.map(normalizeItem)
-            : JSON.parse(JSON.stringify(DEFAULT_WARDROBES.joey));
-
-          if (!Array.isArray(raw.elie) || !Array.isArray(raw.joey)) {
-            changed = true;
-          }
-
-          return {
-            migrated: changed,
-            data: { elie: elieList, joey: joeyList },
-          };
-        }
-
-        return {
-          migrated: true,
-          data: JSON.parse(JSON.stringify(DEFAULT_WARDROBES)),
-        };
-      }
-
-      function getCurrentUserItems() {
-        return wardrobes[currentUser] || [];
-      }
-
-      function getCurrentCategoryItems() {
-        return getCurrentUserItems().filter((item) => (item.category || 'pants') === currentCategory);
-      }
-
-      function getUserDisplayName(userKey = currentUser) {
-        return userKey === 'joey' ? 'Joey' : 'Elie';
-      }
-
-      function getCategoryDisplayName(catKey = currentCategory, singular = false) {
-        if (catKey === 'sweaters') return singular ? 'Sweater' : 'Sweaters';
-        return singular ? 'Pants' : 'Pants';
-      }
-
-      // Show Toast Message (Never uses alert())
-      let toastTimeout = null;
-      function showToast(message, type = 'info') {
-        toastMessageEl.textContent = message;
-        toastBannerEl.className = 'mb-4 p-3.5 rounded-2xl text-xs font-semibold flex items-center justify-between gap-3 shadow-sm transition-all';
-
-        if (type === 'error') {
-          toastBannerEl.classList.add('bg-rose-100', 'text-rose-800', 'dark:bg-rose-950', 'dark:text-rose-200');
-        } else if (type === 'success') {
-          toastBannerEl.classList.add('bg-emerald-100', 'text-emerald-800', 'dark:bg-emerald-950', 'dark:text-emerald-200');
-        } else {
-          toastBannerEl.classList.add('bg-indigo-100', 'text-indigo-800', 'dark:bg-indigo-950', 'dark:text-indigo-200');
-        }
-
-        toastBannerEl.classList.remove('hidden');
-        clearTimeout(toastTimeout);
-        toastTimeout = setTimeout(() => {
-          toastBannerEl.classList.add('hidden');
-        }, 4200);
-      }
-
-      document.getElementById('closeToastBtn').addEventListener('click', () => {
-        toastBannerEl.classList.add('hidden');
-      });
-
-      // Update Sync Status Badge
-      function setSyncStatus(state, text) {
-        syncTextEl.textContent = text;
-        syncDotEl.className = 'w-2 h-2 rounded-full';
-        if (state === 'synced') {
-          syncDotEl.classList.add('bg-emerald-500');
-        } else if (state === 'syncing') {
-          syncDotEl.classList.add('bg-indigo-500', 'animate-ping');
-        } else if (state === 'error') {
-          syncDotEl.classList.add('bg-rose-500');
-        } else {
-          syncDotEl.classList.add('bg-amber-500');
-        }
-      }
-
-      function isGitHubConfigured() {
-        return Boolean(ghConfig.owner && ghConfig.repo && ghConfig.path && ghConfig.token);
-      }
-
-      // UTF-8 safe Base64 helpers for GitHub API
-      function encodeBase64Unicode(str) {
-        const bytes = new TextEncoder().encode(str);
-        let binString = '';
-        for (let i = 0; i < bytes.length; i++) {
-          binString += String.fromCharCode(bytes[i]);
-        }
-        return btoa(binString);
-      }
-
-      function decodeBase64Unicode(base64) {
-        const clean = base64.replace(/\s/g, '');
-        const binString = atob(clean);
-        const bytes = new Uint8Array(binString.length);
-        for (let i = 0; i < binString.length; i++) {
-          bytes[i] = binString.charCodeAt(i);
-        }
-        return new TextDecoder().decode(bytes);
-      }
-
-      // Save to LocalStorage
-      function saveLocal() {
-        try {
-          localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(wardrobes));
-          localStorage.setItem(STORAGE_ACTIVE_USER_KEY, currentUser);
-          localStorage.setItem(STORAGE_ACTIVE_CAT_KEY, currentCategory);
-        } catch (err) {
-          console.error('LocalStorage write failed:', err);
-        }
-      }
-
-      function loadLocal() {
-        try {
-          const savedConfig = localStorage.getItem(STORAGE_CONFIG_KEY);
-          if (savedConfig) {
-            ghConfig = { ...ghConfig, ...JSON.parse(savedConfig) };
-          }
-          const savedUser = localStorage.getItem(STORAGE_ACTIVE_USER_KEY);
-          if (savedUser === 'elie' || savedUser === 'joey') {
-            currentUser = savedUser;
-          }
-          const savedCat = localStorage.getItem(STORAGE_ACTIVE_CAT_KEY);
-          if (savedCat === 'pants' || savedCat === 'sweaters') {
-            currentCategory = savedCat;
-          }
-          const savedExpanded = localStorage.getItem(STORAGE_EXPANDED_BRANDS_KEY);
-          if (savedExpanded) {
-            expandedBrands = JSON.parse(savedExpanded) || {};
-          }
-
-          const savedV2 = localStorage.getItem(STORAGE_ITEMS_KEY);
-          if (savedV2) {
-            const parsed = JSON.parse(savedV2);
-            const result = normalizeAndMigrateData(parsed);
-            wardrobes = result.data;
-            if (result.migrated) saveLocal();
-            return;
-          }
-
-          // Check legacy v1 local storage to migrate Elie's items smoothly
-          const savedLegacy = localStorage.getItem(LEGACY_ITEMS_KEY);
-          if (savedLegacy) {
-            const parsedLegacy = JSON.parse(savedLegacy);
-            const result = normalizeAndMigrateData(parsedLegacy);
-            wardrobes = result.data;
-            saveLocal();
-            return;
-          }
-        } catch (err) {
-          console.error('LocalStorage read failed:', err);
-        }
-        wardrobes = JSON.parse(JSON.stringify(DEFAULT_WARDROBES));
-        saveLocal();
-      }
-
-      // Pull JSON from GitHub Repository
-      async function pullFromGitHub(silent = false) {
-        if (!isGitHubConfigured()) {
-          setSyncStatus('local', 'Local Mode (Tap to connect GitHub)');
-          return;
-        }
-
-        setSyncStatus('syncing', 'Syncing with GitHub...');
-        pullIconEl.classList.add('animate-spin');
-
-        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${ghConfig.path.replace(/^\/+/, '')}`;
-
-        try {
-          const response = await fetch(`${apiUrl}?t=${Date.now()}`, {
-            method: 'GET',
-            headers: {
-              'Authorization': `Bearer ${ghConfig.token}`,
-              'Accept': 'application/vnd.github+json',
-            },
-          });
-
-          if (response.status === 404) {
-            await pushToGitHub(true);
-            return;
-          }
-
-          if (!response.ok) {
-            const errData = await response.json().catch(() => ({}));
-            throw new Error(errData.message || `GitHub Error ${response.status}`);
-          }
-
-          const data = await response.json();
-          const decodedText = decodeBase64Unicode(data.content);
-          const parsed = JSON.parse(decodedText);
-
-          const result = normalizeAndMigrateData(parsed);
-          wardrobes = result.data;
-          saveLocal();
-          render();
-
-          // If GitHub had old single-user format, missing categories, or DONY spelling, push upgraded format back automatically
-          if (result.migrated) {
-            await pushToGitHub(false);
-            if (!silent) showToast('Upgraded GitHub file with Elie & Joey + Pants & Sweaters', 'success');
-          } else {
-            setSyncStatus('synced', 'Synced with GitHub');
-            if (!silent) showToast('Pulled latest wardrobe data from GitHub', 'success');
-          }
-        } catch (error) {
-          console.error('GitHub Pull Error:', error);
-          setSyncStatus('error', 'GitHub Sync Error (Tap to check)');
-      // Render Active User Switcher, Category Switcher & Brand-Grouped Accordions
-      function render() {
-        // Update User Switcher Tabs & Total Wash-Ready Badges across both Pants & Sweaters
-        const elieBlocked = (wardrobes.elie || []).filter((i) => i.wears >= (i.maxWears || 10)).length;
-        const joeyBlocked = (wardrobes.joey || []).filter((i) => i.wears >= (i.maxWears || 10)).length;
-
-        if (elieBlocked > 0) {
-          badgeUserElieEl.textContent = elieBlocked;
-          badgeUserElieEl.classList.remove('hidden');
-        } else {
-          badgeUserElieEl.classList.add('hidden');
-        }
-
-        if (joeyBlocked > 0) {
-          badgeUserJoeyEl.textContent = joeyBlocked;
-          badgeUserJoeyEl.classList.remove('hidden');
-        } else {
-          badgeUserJoeyEl.classList.add('hidden');
-        }
-
-        document.querySelectorAll('.user-tab').forEach((tab) => {
-          const isSelected = tab.dataset.user === currentUser;
-          if (isSelected) {
-            tab.classList.add('bg-white', 'dark:bg-zinc-900', 'text-slate-900', 'dark:text-white', 'shadow-sm');
-            tab.classList.remove('text-slate-500', 'dark:text-zinc-400');
-          } else {
-            tab.classList.remove('bg-white', 'dark:bg-zinc-900', 'text-slate-900', 'dark:text-white', 'shadow-sm');
-            tab.classList.add('text-slate-500', 'dark:text-zinc-400');
-          }
-        });
-
-        // Update Category Switcher Tabs & Per-Category Wash-Ready Badges
-        const userItems = getCurrentUserItems();
-        const pantsBlocked = userItems.filter((i) => (i.category || 'pants') === 'pants' && i.wears >= (i.maxWears || 10)).length;
-        const sweatersBlocked = userItems.filter((i) => i.category === 'sweaters' && i.wears >= (i.maxWears || 10)).length;
-
-        if (pantsBlocked > 0) {
-          badgeCatPantsEl.textContent = pantsBlocked;
-          badgeCatPantsEl.classList.remove('hidden');
-        } else {
-          badgeCatPantsEl.classList.add('hidden');
-        }
-
-        if (sweatersBlocked > 0) {
-          badgeCatSweatersEl.textContent = sweatersBlocked;
-          badgeCatSweatersEl.classList.remove('hidden');
-        } else {
-          badgeCatSweatersEl.classList.add('hidden');
-        }
-
-        document.querySelectorAll('.category-tab').forEach((tab) => {
-          const isSelected = tab.dataset.category === currentCategory;
-          if (isSelected) {
-            tab.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
-            tab.classList.remove('text-slate-600', 'dark:text-zinc-300');
-          } else {
-            tab.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
-            tab.classList.add('text-slate-600', 'dark:text-zinc-300');
-          }
-        });
-
-        // Update Floating Action Button Label
-        fabAddLabelEl.textContent = `Add ${getCategoryDisplayName(currentCategory, true)}`;
-
-        const items = getCurrentCategoryItems();
-        const totalCount = items.length;
-        const blockedCount = items.filter((item) => item.wears >= (item.maxWears || 10)).length;
-        const readyCount = totalCount - blockedCount;
-
-        countAllEl.textContent = totalCount;
-        countReadyEl.textContent = readyCount;
-        countBlockedEl.textContent = blockedCount;
-
-        // Show Bulk Wash banner when 2+ items in current user's category reach max wears
-        if (blockedCount >= 2) {
-          bulkWashTextEl.textContent = `${blockedCount} ${getCategoryDisplayName().toLowerCase()} ready to wash for ${getUserDisplayName()}`;
-          bulkWashBarEl.classList.remove('hidden');
-        } else {
-          bulkWashBarEl.classList.add('hidden');
-        }
-
-        // Filter items
-        const filtered = items.filter((item) => {
-          const isBlocked = item.wears >= (item.maxWears || 10);
-          if (currentFilter === 'ready') return !isBlocked;
-          if (currentFilter === 'blocked') return isBlocked;
-          return true;
-        });
-
-        wardrobeListEl.innerHTML = '';
-
-        if (filtered.length === 0) {
-          brandToolbarEl.classList.add('hidden');
-          const userName = getUserDisplayName();
-          const catPlural = getCategoryDisplayName();
-          const catSingular = getCategoryDisplayName(currentCategory, true);
-
-          if (totalCount === 0) {
-            emptyStateTitleEl.textContent = `No ${catPlural.toLowerCase()} yet for ${userName}`;
-            emptyStateDescEl.textContent = `Tap "+ Add ${catSingular}" below to add ${userName}'s ${catPlural.toLowerCase()} in seconds.`;
-            emptyAddBtnTextEl.textContent = `+ Add ${catSingular}`;
-            emptyAddBtnEl.classList.remove('hidden');
-          } else {
-            emptyStateTitleEl.textContent = `No ${catPlural.toLowerCase()} in this filter`;
-            emptyStateDescEl.textContent = `Switch filter tabs above or tap "+ Add ${catSingular}" below.`;
-            emptyAddBtnEl.classList.add('hidden');
-          }
-
-          emptyStateEl.classList.remove('hidden');
-          return;
-        } else {
-          emptyStateEl.classList.add('hidden');
-        }
-
-        // Group filtered items by normalized brand while preserving insertion order
-        const brandGroupsMap = new Map();
-        filtered.forEach((item) => {
-          const displayBrand = normalizeBrandDisplay(item.brand);
-          const groupKey = displayBrand.toLowerCase();
-          if (!brandGroupsMap.has(groupKey)) {
-            brandGroupsMap.set(groupKey, {
-              brandName: displayBrand,
-              accordionKey: getBrandAccordionKey(displayBrand),
-              items: [],
-            });
-          }
-          brandGroupsMap.get(groupKey).items.push(item);
-        });
-
-        const brandGroups = Array.from(brandGroupsMap.values());
-
-        // Update Brand Section Toolbar (Expand All / Collapse All)
-        brandToolbarEl.classList.remove('hidden');
-        brandSummaryLabelEl.textContent = `${brandGroups.length} Brand${brandGroups.length === 1 ? '' : 's'} • ${filtered.length} Item${filtered.length === 1 ? '' : 's'}`;
-        const anyExpanded = brandGroups.some((g) => Boolean(expandedBrands[g.accordionKey]));
-        toggleAllBrandsBtnEl.textContent = anyExpanded ? 'Collapse All' : 'Expand All';
-        toggleAllBrandsBtnEl.dataset.mode = anyExpanded ? 'collapse' : 'expand';
-
-        // Render each Brand Accordion Card
-        brandGroups.forEach((group) => {
-          const isOpen = Boolean(expandedBrands[group.accordionKey]);
-          const groupBlockedCount = group.items.filter((i) => i.wears >= (i.maxWears || 10)).length;
-          const groupWarningCount = group.items.filter((i) => {
-            const max = i.maxWears || 10;
-            return i.wears < max && max - i.wears <= 2;
-          }).length;
-
-          let groupStatusPill = '';
-          if (groupBlockedCount > 0) {
-            groupStatusPill = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/80 dark:text-rose-200">${groupBlockedCount} needs wash</span>`;
-          } else if (groupWarningCount > 0) {
-            groupStatusPill = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300">${groupWarningCount} low</span>`;
-          }
-
-          const accordionWrapper = document.createElement('section');
-          accordionWrapper.className = `rounded-3xl border transition-all overflow-hidden shadow-sm ${
-            groupBlockedCount > 0
-              ? 'border-rose-300/80 dark:border-rose-800/70 bg-white dark:bg-zinc-900'
-              : 'border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900'
-          }`;
-
-          // Accordion Header Button
-          const headerBtn = document.createElement('button');
-          headerBtn.type = 'button';
-          headerBtn.dataset.action = 'toggle-brand';
-          headerBtn.dataset.brandKey = group.accordionKey;
-          headerBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-          headerBtn.className =
-            'w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50/80 dark:hover:bg-zinc-800/50 transition select-none';
-
-          headerBtn.innerHTML = `
-            <div class="flex items-center gap-3 min-w-0">
-              ${getBrandLogoSvg(group.brandName)}
-              <div class="min-w-0">
-                <div class="text-base font-extrabold text-slate-900 dark:text-white truncate">${escapeHtml(group.brandName)}</div>
-                <div class="text-xs font-medium text-slate-500 dark:text-zinc-400">
-                  ${group.items.length} ${group.items.length === 1 ? 'item' : 'items'}
-                </div>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-2 shrink-0">
-              ${groupStatusPill}
-              <div class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-500 dark:text-zinc-400">
-                <svg class="w-4 h-4 chevron-rotate ${isOpen ? 'chevron-open' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
-            </div>
-          `;
-
-          accordionWrapper.appendChild(headerBtn);
-
-          // Collapsible Items Container
-          const bodyContainer = document.createElement('div');
-          bodyContainer.className = isOpen
-            ? 'px-3.5 pb-3.5 pt-2 border-t border-slate-100 dark:border-zinc-800/90 space-y-2.5 bg-slate-50/60 dark:bg-zinc-950/40'
-            : 'hidden';
-
-          group.items.forEach((item) => {
-            const max = item.maxWears || 10;
-            const wears = Math.min(Math.max(0, item.wears), max);
-            const isBlocked = wears >= max;
-            const remaining = max - wears;
-            const isWarning = !isBlocked && remaining <= 2;
-            const pct = Math.round((wears / max) * 100);
-            const swatchHex = getColorSwatchStyle(item.color);
-
-            let cardBorder = 'border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900';
-            let badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">Ready</span>`;
-            let barColor = 'bg-emerald-500';
-
-            if (isBlocked) {
-              cardBorder = 'border-rose-300 dark:border-rose-800/80 bg-rose-50/50 dark:bg-rose-950/25';
-              badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/80 dark:text-rose-200">WASH READY</span>`;
-              barColor = 'bg-rose-500';
-            } else if (isWarning) {
-              cardBorder = 'border-amber-300/90 dark:border-amber-800/70 bg-white dark:bg-zinc-900';
-              badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300">${remaining} wear${remaining === 1 ? '' : 's'} left</span>`;
-              barColor = 'bg-amber-500';
-            }
-
-            const itemCard = document.createElement('div');
-            itemCard.className = `rounded-2xl border p-3.5 shadow-sm transition-all ${cardBorder}`;
-
-            itemCard.innerHTML = `
-              <div class="flex items-center justify-between gap-2.5">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="w-5 h-5 rounded-full shrink-0 border border-slate-300 dark:border-zinc-600 shadow-inner" style="background-color: ${swatchHex};"></span>
-                  <div class="text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(item.color)}</div>
-                </div>
-                <div class="flex items-center gap-1 shrink-0">
-                  ${badgeHtml}
-                  <button type="button" data-action="edit" data-id="${item.id}" aria-label="Edit item" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Progress Bar & Counter -->
-              <div class="mt-2.5">
-                <div class="flex items-center justify-between text-xs font-semibold mb-1">
-                  <span class="text-slate-600 dark:text-zinc-300">${wears} / ${max} wears</span>
-                  <span class="text-slate-400 dark:text-zinc-500">${pct}%</span>
-                </div>
-                <div class="w-full h-2 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
-                  <div class="h-full rounded-full transition-all duration-300 ${barColor}" style="width: ${pct}%"></div>
-                </div>
-              </div>
-
-              <!-- Touch-Friendly Action Controls -->
-              <div class="mt-3 flex items-center gap-2">
-                ${
-                  isBlocked
-                    ? `
-                      <button type="button" disabled class="flex-1 py-2.5 px-3 rounded-xl bg-slate-200 dark:bg-zinc-800 text-slate-400 dark:text-zinc-500 font-semibold text-xs cursor-not-allowed flex items-center justify-center gap-1.5">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                        </svg>
-                        <span>Blocked (${max}/${max})</span>
-                      </button>
-                      <button type="button" data-action="wash" data-id="${item.id}" class="btn-press flex-[1.2] py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-1.5">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                        <span>Mark Washed</span>
-                      </button>
-                    `
-                    : `
-                      <button type="button" data-action="wear" data-id="${item.id}" class="btn-press flex-[1.4] py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 font-bold text-xs shadow-sm transition">
-                        +1 Wear
-                      </button>
-                      <button type="button" data-action="undo" data-id="${item.id}" ${wears === 0 ? 'disabled' : ''} class="btn-press py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 font-semibold text-xs disabled:opacity-40 transition">
-                        -1
-                      </button>
-                      <button type="button" data-action="wash" data-id="${item.id}" ${wears === 0 ? 'disabled' : ''} class="btn-press py-2.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold text-xs disabled:opacity-40 transition">
-                        Wash
-                      </button>
-                    `
-                }
-              </div>
-            `;
-
-            bodyContainer.appendChild(itemCard);
-          });
-
-          accordionWrapper.appendChild(bodyContainer);
-          wardrobeListEl.appendChild(accordionWrapper);
-        });
-      }
-
-      // Escape HTML helper
       function escapeHtml(str) {
-        return String(str)
+        return String(str || '')
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
@@ -1136,298 +1250,1005 @@
           .replace(/'/g, '&#039;');
       }
 
-      // User Switcher Listener
-      document.querySelectorAll('.user-tab').forEach((tab) => {
-        tab.addEventListener('click', () => {
-          const selected = tab.dataset.user;
-          if (selected === 'elie' || selected === 'joey') {
-            currentUser = selected;
-            saveLocal();
-            render();
+      function getBrandLogoMarkup(brandName) {
+        const norm = normalizeBrand(brandName).toLowerCase();
+
+        if (norm === 'j.crew') {
+          return `
+            <div class="brand-logo-box" style="background:#0f172a;border:1px solid rgba(255,255,255,0.2);">
+              <svg viewBox="0 0 112 36" width="56" height="36" fill="none">
+                <rect x="2" y="2" width="108" height="32" rx="6" stroke="#94a3b8" stroke-opacity="0.45" stroke-width="1.2"/>
+                <text x="56" y="23.5" text-anchor="middle" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="16.5" letter-spacing="1.6">J.CREW</text>
+              </svg>
+            </div>
+          `;
+        }
+
+        if (norm === 'banana republic') {
+          return `
+            <div class="brand-logo-box" style="background:#f5f5f4;border:1px solid #d6d3d1;">
+              <svg viewBox="0 0 112 36" width="56" height="36" fill="none">
+                <circle cx="56" cy="18" r="14" stroke="#1c1917" stroke-width="1.4"/>
+                <text x="56" y="22" text-anchor="middle" fill="#1c1917" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="13" letter-spacing="1.2">BR</text>
+              </svg>
+            </div>
+          `;
+        }
+
+        if (norm === 'dkny') {
+          return `
+            <div class="brand-logo-box" style="background:#09090b;border:1px solid rgba(255,255,255,0.25);">
+              <svg viewBox="0 0 112 36" width="56" height="36" fill="none">
+                <rect x="5" y="5" width="102" height="26" rx="3" fill="#ffffff"/>
+                <text x="56" y="24" text-anchor="middle" fill="#09090b" font-family="Impact, 'Arial Black', sans-serif" font-weight="900" font-size="18.5" letter-spacing="2.2">DKNY</text>
+              </svg>
+            </div>
+          `;
+        }
+
+        if (norm === 'abercrombie') {
+          return `
+            <div class="brand-logo-box" style="background:#3b2314;border:1px solid rgba(245,222,179,0.3);">
+              <svg viewBox="0 0 112 36" width="56" height="36" fill="none">
+                <path d="M35 9 C31 6, 27 8, 29 12 C25 12, 25 16, 30 16 L36 15" stroke="#f5deb3" stroke-width="1.4" stroke-linecap="round"/>
+                <path d="M77 9 C81 6, 85 8, 83 12 C87 12, 87 16, 82 16 L76 15" stroke="#f5deb3" stroke-width="1.4" stroke-linecap="round"/>
+                <text x="56" y="24" text-anchor="middle" fill="#fdf6e3" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="14" letter-spacing="1.2">A&amp;F</text>
+              </svg>
+            </div>
+          `;
+        }
+
+        const initials = normalizeBrand(brandName)
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((w) => w[0] || '')
+          .join('')
+          .toUpperCase() || 'BR';
+
+        return `
+          <div class="brand-logo-box" style="background:rgba(99,102,241,0.18);border:1px solid rgba(99,102,241,0.4);">
+            <svg viewBox="0 0 112 36" width="56" height="36" fill="none">
+              <text x="56" y="23.5" text-anchor="middle" fill="#c7d2fe" font-family="-apple-system, sans-serif" font-weight="800" font-size="15" letter-spacing="1.4">${escapeHtml(initials)}</text>
+            </svg>
+          </div>
+        `;
+      }
+
+      /* ---------------------------------------------------------
+         4. SAFE SCHEMA MIGRATION (PRESERVES OLD WEAR COUNTS)
+         --------------------------------------------------------- */
+      function migrateWardrobeSchema(raw) {
+        let changed = false;
+
+        const normalizeRecord = (rec, idx, userPrefix) => {
+          const rawBrand = String(rec.brand || '').trim();
+          const rawName = String(rec.name || rec.color || 'Item').trim();
+          let brand = normalizeBrand(rawBrand);
+          let name = rawName;
+
+          if (rawBrand.toLowerCase() === 'banana republic (baggy linen)') {
+            brand = 'Banana Republic';
+            if (!name.toLowerCase().startsWith('baggy linen')) {
+              name = `Baggy Linen ${name}`;
+            }
+            changed = true;
+          } else if (brand !== rawBrand) {
+            changed = true;
           }
-        });
-      });
 
-      // Category Switcher Listener (Pants | Sweaters)
-      document.querySelectorAll('.category-tab').forEach((tab) => {
-        tab.addEventListener('click', () => {
-          const selected = tab.dataset.category;
-          if (selected === 'pants' || selected === 'sweaters') {
-            currentCategory = selected;
-            saveLocal();
-            render();
+          const category = rec.category === 'sweaters' ? 'sweaters' : 'pants';
+          const maxWears = Math.max(1, parseInt(rec.maxWears, 10) || (category === 'sweaters' ? 5 : 10));
+          const wears = Math.min(Math.max(0, parseInt(rec.wears, 10) || 0), maxWears);
+          const colorHex = rec.colorHex || inferColorHex(name);
+
+          return {
+            id: rec.id || `${userPrefix}-${category}-${idx}-${Date.now()}`,
+            category,
+            brand,
+            name,
+            colorHex,
+            wears,
+            maxWears
+          };
+        };
+
+        // Deduplicate Elie's legacy Baggy Linen White + Baggy Linen Cream into ONE Baggy Linen Cream
+        const deduplicateElieLinen = (list) => {
+          const whiteIndex = list.findIndex(
+            (i) =>
+              i.category === 'pants' &&
+              normalizeBrand(i.brand) === 'Banana Republic' &&
+              i.name.toLowerCase() === 'baggy linen white'
+          );
+          if (whiteIndex === -1) return list;
+
+          const whiteItem = list[whiteIndex];
+          const creamItem = list.find(
+            (i) =>
+              i.category === 'pants' &&
+              normalizeBrand(i.brand) === 'Banana Republic' &&
+              i.name.toLowerCase() === 'baggy linen cream'
+          );
+
+          if (creamItem) {
+            creamItem.wears = Math.max(creamItem.wears, whiteItem.wears);
+            list.splice(whiteIndex, 1);
+          } else {
+            whiteItem.name = 'Baggy Linen Cream';
           }
-        });
+          changed = true;
+          return list;
+        };
+
+        if (Array.isArray(raw)) {
+          const elieItems = deduplicateElieLinen(raw.map((r, idx) => normalizeRecord(r, idx, 'elie')));
+          return {
+            migrated: true,
+            wardrobes: {
+              elie: elieItems.length ? elieItems : createDefaultData().elie,
+              joey: createDefaultData().joey
+            }
+          };
+        }
+
+        if (raw && typeof raw === 'object') {
+          const defaults = createDefaultData();
+          const elieItems = Array.isArray(raw.elie)
+            ? deduplicateElieLinen(raw.elie.map((r, idx) => normalizeRecord(r, idx, 'elie')))
+            : defaults.elie;
+          const joeyItems = Array.isArray(raw.joey)
+            ? raw.joey.map((r, idx) => normalizeRecord(r, idx, 'joey'))
+            : defaults.joey;
+
+          if (!Array.isArray(raw.elie) || !Array.isArray(raw.joey)) {
+            changed = true;
+          }
+
+          return {
+            migrated: changed,
+            wardrobes: { elie: elieItems, joey: joeyItems }
+          };
+        }
+
+        return {
+          migrated: true,
+          wardrobes: createDefaultData()
+        };
+      }
+
+      /* ---------------------------------------------------------
+         5. LOCAL STORAGE PERSISTENCE (WITH TRY/CATCH GUARDS)
+         --------------------------------------------------------- */
+      function saveAllLocal() {
+        try {
+          localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(data));
+          localStorage.setItem(STORAGE_UI_KEY, JSON.stringify(uiState));
+        } catch (err) {
+          console.warn('Could not save to localStorage:', err);
+        }
+      }
+
+      function loadAllLocal() {
+        try {
+          const savedGh = localStorage.getItem(STORAGE_GH_KEY);
+          if (savedGh) {
+            const parsedGh = JSON.parse(savedGh);
+            ghConfig = { ...ghConfig, ...parsedGh };
+          }
+        } catch (err) {
+          console.warn('Failed reading GitHub config:', err);
+        }
+
+        try {
+          const savedUi = localStorage.getItem(STORAGE_UI_KEY);
+          if (savedUi) {
+            const parsedUi = JSON.parse(savedUi);
+            if (parsedUi.user === 'elie' || parsedUi.user === 'joey') uiState.user = parsedUi.user;
+            if (parsedUi.category === 'pants' || parsedUi.category === 'sweaters') uiState.category = parsedUi.category;
+            if (['all', 'ready', 'blocked'].includes(parsedUi.filter)) uiState.filter = parsedUi.filter;
+            if (parsedUi.expandedBrands && typeof parsedUi.expandedBrands === 'object') {
+              uiState.expandedBrands = parsedUi.expandedBrands;
+            }
+          }
+        } catch (err) {
+          console.warn('Failed reading UI state:', err);
+        }
+
+        try {
+          const rawV3 = localStorage.getItem(STORAGE_DATA_KEY);
+          if (rawV3) {
+            const res = migrateWardrobeSchema(JSON.parse(rawV3));
+            data = res.wardrobes;
+            if (res.migrated) saveAllLocal();
+            return;
+          }
+
+          const rawV2 = localStorage.getItem(LEGACY_V2_KEY);
+          if (rawV2) {
+            const res = migrateWardrobeSchema(JSON.parse(rawV2));
+            data = res.wardrobes;
+            saveAllLocal();
+            return;
+          }
+
+          const rawV1 = localStorage.getItem(LEGACY_V1_KEY);
+          if (rawV1) {
+            const res = migrateWardrobeSchema(JSON.parse(rawV1));
+            data = res.wardrobes;
+            saveAllLocal();
+            return;
+          }
+        } catch (err) {
+          console.warn('Failed reading wardrobe data, falling back to defaults:', err);
+        }
+
+        data = createDefaultData();
+        saveAllLocal();
+      }
+
+      /* ---------------------------------------------------------
+         6. UI NOTIFICATIONS & SYNC STATUS
+         --------------------------------------------------------- */
+      const toastBanner = document.getElementById('toastBanner');
+      const toastMessage = document.getElementById('toastMessage');
+
+      function showToast(msg, type = 'info') {
+        toastMessage.textContent = msg;
+        toastBanner.className = `toast ${type}`;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBanner.classList.add('hidden');
+        }, 4000);
+      }
+
+      document.getElementById('closeToastBtn').addEventListener('click', () => {
+        toastBanner.classList.add('hidden');
       });
 
-      // Empty State Quick-Add Button
-      emptyAddBtnEl.addEventListener('click', () => openItemModal(null));
+      const syncDot = document.getElementById('syncDot');
+      const syncText = document.getElementById('syncText');
+      const syncNowIcon = document.getElementById('syncNowIcon');
 
-      // Expand All / Collapse All Brands Toggle
-      toggleAllBrandsBtnEl.addEventListener('click', () => {
-        const shouldExpand = toggleAllBrandsBtnEl.dataset.mode === 'expand';
-        const items = getCurrentCategoryItems();
-        items.forEach((item) => {
-          const key = getBrandAccordionKey(item.brand);
-          expandedBrands[key] = shouldExpand;
+      function setSyncIndicator(state, label) {
+        syncText.textContent = label;
+        syncDot.className = 'sync-dot';
+        if (state === 'synced') syncDot.classList.add('synced');
+        if (state === 'syncing') syncDot.classList.add('syncing');
+        if (state === 'error') syncDot.classList.add('error');
+      }
+
+      function hasGitHubConfig() {
+        return Boolean(ghConfig.owner && ghConfig.repo && ghConfig.token);
+      }
+
+      /* ---------------------------------------------------------
+         7. GITHUB API SYNC (UTF-8 SAFE BASE64)
+         --------------------------------------------------------- */
+      function toBase64Utf8(str) {
+        const bytes = new TextEncoder().encode(str);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary);
+      }
+
+      function fromBase64Utf8(b64) {
+        const cleaned = b64.replace(/\s/g, '');
+        const binary = atob(cleaned);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new TextDecoder().decode(bytes);
+      }
+
+      function getGitHubFileUrl() {
+        const owner = encodeURIComponent(ghConfig.owner.trim());
+        const repo = encodeURIComponent(ghConfig.repo.trim());
+        return `https://api.github.com/repos/${owner}/${repo}/contents/${DATA_FILE_PATH}`;
+      }
+
+      async function pullFromGitHub(silent = false) {
+        if (!hasGitHubConfig()) {
+          setSyncIndicator('local', 'Local Only (Tap to connect GitHub)');
+          return;
+        }
+
+        setSyncIndicator('syncing', 'Syncing...');
+        syncNowIcon.classList.add('spin');
+        const branch = (ghConfig.branch || 'main').trim();
+
+        try {
+          const res = await fetch(`${getGitHubFileUrl()}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, {
+            method: 'GET',
+            headers: {
+              'Authorization': `Bearer ${ghConfig.token.trim()}`,
+              'Accept': 'application/vnd.github+json'
+            }
+          });
+
+          if (res.status === 404) {
+            syncNowIcon.classList.remove('spin');
+            await pushToGitHub(true);
+            return;
+          }
+
+          if (!res.ok) {
+            const errJson = await res.json().catch(() => ({}));
+            throw new Error(errJson.message || `HTTP ${res.status}`);
+          }
+
+          const payload = await res.json();
+          const parsed = JSON.parse(fromBase64Utf8(payload.content));
+          const migrated = migrateWardrobeSchema(parsed);
+
+          data = migrated.wardrobes;
+          saveAllLocal();
+          render();
+
+          if (migrated.migrated) {
+            await pushToGitHub(true);
+            if (!silent) showToast('Synced & upgraded wardrobe-data.json', 'success');
+          } else {
+            setSyncIndicator('synced', 'Synced');
+            if (!silent) showToast('Synced latest counts from GitHub', 'success');
+          }
+        } catch (err) {
+          console.error('GitHub Pull Failed:', err);
+          setSyncIndicator('error', `Sync Error: ${err.message}`);
+          if (!silent) showToast(`GitHub sync error: ${err.message}`, 'error');
+        } finally {
+          syncNowIcon.classList.remove('spin');
+        }
+      }
+
+      async function pushToGitHub(silent = true) {
+        saveAllLocal();
+
+        if (!hasGitHubConfig()) {
+          setSyncIndicator('local', 'Local Only (Tap to connect GitHub)');
+          return;
+        }
+
+        if (isSyncing) {
+          queuedPush = true;
+          return;
+        }
+
+        isSyncing = true;
+        setSyncIndicator('syncing', 'Saving to GitHub...');
+        const branch = (ghConfig.branch || 'main').trim();
+        const url = getGitHubFileUrl();
+
+        try {
+          let currentSha = null;
+          const headRes = await fetch(`${url}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, {
+            method: 'GET',
+            headers: {
+              'Authorization': `Bearer ${ghConfig.token.trim()}`,
+              'Accept': 'application/vnd.github+json'
+            }
+          });
+
+          if (headRes.ok) {
+            const headJson = await headRes.json();
+            currentSha = headJson.sha || null;
+          }
+
+          const body = {
+            message: `Update wardrobe wears (${new Date().toISOString().slice(0, 10)})`,
+            content: toBase64Utf8(JSON.stringify(data, null, 2)),
+            branch
+          };
+          if (currentSha) body.sha = currentSha;
+
+          const putRes = await fetch(url, {
+            method: 'PUT',
+            headers: {
+              'Authorization': `Bearer ${ghConfig.token.trim()}`,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+          });
+
+          if (!putRes.ok) {
+            const errJson = await putRes.json().catch(() => ({}));
+            throw new Error(errJson.message || `HTTP ${putRes.status}`);
+          }
+
+          setSyncIndicator('synced', 'Synced');
+          if (!silent) showToast('Saved to GitHub!', 'success');
+        } catch (err) {
+          console.error('GitHub Push Failed:', err);
+          setSyncIndicator('error', `Save Error: ${err.message}`);
+          showToast(`Saved locally, GitHub failed: ${err.message}`, 'error');
+        } finally {
+          isSyncing = false;
+          if (queuedPush) {
+            queuedPush = false;
+            pushToGitHub(true);
+          }
+        }
+      }
+
+      /* ---------------------------------------------------------
+         8. RENDER ENGINE
+         --------------------------------------------------------- */
+      const wardrobeListEl = document.getElementById('wardrobeList');
+      const brandToolbarEl = document.getElementById('brandToolbar');
+      const brandSummaryLabelEl = document.getElementById('brandSummaryLabel');
+      const toggleAllBrandsBtnEl = document.getElementById('toggleAllBrandsBtn');
+      const bulkWashBarEl = document.getElementById('bulkWashBar');
+      const bulkWashTextEl = document.getElementById('bulkWashText');
+      const emptyStateEl = document.getElementById('emptyState');
+      const emptyTitleEl = document.getElementById('emptyTitle');
+      const emptyDescEl = document.getElementById('emptyDesc');
+      const emptyAddBtnEl = document.getElementById('emptyAddBtn');
+      const emptyAddTextEl = document.getElementById('emptyAddText');
+      const fabAddLabelEl = document.getElementById('fabAddLabel');
+
+      function getBrandKey(brandName, user = uiState.user, category = uiState.category) {
+        return `${user}:${category}:${normalizeBrand(brandName).toLowerCase()}`;
+      }
+
+      function render() {
+        // 1. Update User Tabs & Badges
+        const elieBlocked = (data.elie || []).filter((i) => i.wears >= i.maxWears).length;
+        const joeyBlocked = (data.joey || []).filter((i) => i.wears >= i.maxWears).length;
+
+        const badgeElie = document.getElementById('badgeUserElie');
+        const badgeJoey = document.getElementById('badgeUserJoey');
+        badgeElie.textContent = elieBlocked;
+        badgeElie.classList.toggle('hidden', elieBlocked === 0);
+        badgeJoey.textContent = joeyBlocked;
+        badgeJoey.classList.toggle('hidden', joeyBlocked === 0);
+
+        document.querySelectorAll('[data-user]').forEach((btn) => {
+          btn.classList.toggle('active-user', btn.dataset.user === uiState.user);
         });
-        saveExpandedBrands();
-        render();
-      });
 
-      // Bulk Wash All Ready Listener (resets blocked items in active user's active category)
-      document.getElementById('washAllReadyBtn').addEventListener('click', () => {
-        const items = getCurrentCategoryItems();
-        let resetCount = 0;
-        items.forEach((item) => {
-          if (item.wears >= (item.maxWears || 10)) {
-            item.wears = 0;
-      // Event Delegation for Brand Accordion Toggles & Wardrobe Card Buttons
-      wardrobeListEl.addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-action]');
-        if (!btn) return;
+        // 2. Update Category Tabs & Badges
+        const userItems = data[uiState.user] || [];
+        const pantsBlocked = userItems.filter((i) => i.category === 'pants' && i.wears >= i.maxWears).length;
+        const sweatersBlocked = userItems.filter((i) => i.category === 'sweaters' && i.wears >= i.maxWears).length;
 
-        const action = btn.dataset.action;
+        const badgePants = document.getElementById('badgeCatPants');
+        const badgeSweaters = document.getElementById('badgeCatSweaters');
+        badgePants.textContent = pantsBlocked;
+        badgePants.classList.toggle('hidden', pantsBlocked === 0);
+        badgeSweaters.textContent = sweatersBlocked;
+        badgeSweaters.classList.toggle('hidden', sweatersBlocked === 0);
 
-        if (action === 'toggle-brand') {
-          const brandKey = btn.dataset.brandKey;
-          if (brandKey) {
-            expandedBrands[brandKey] = !expandedBrands[brandKey];
-            saveExpandedBrands();
-            render();
+        document.querySelectorAll('[data-category]').forEach((btn) => {
+          btn.classList.toggle('active-cat', btn.dataset.category === uiState.category);
+        });
+
+        // 3. Update FAB Label & Filter Counts
+        const catSingular = uiState.category === 'sweaters' ? 'Sweater' : 'Pants';
+        const catPlural = uiState.category === 'sweaters' ? 'Sweaters' : 'Pants';
+        const userDisplay = uiState.user === 'joey' ? 'Joey' : 'Elie';
+
+        fabAddLabelEl.textContent = `+ Add ${catSingular}`;
+
+        const catItems = userItems.filter((i) => i.category === uiState.category);
+        const totalCount = catItems.length;
+        const blockedCount = catItems.filter((i) => i.wears >= i.maxWears).length;
+        const readyCount = totalCount - blockedCount;
+
+        document.getElementById('countAll').textContent = totalCount;
+        document.getElementById('countReady').textContent = readyCount;
+        document.getElementById('countBlocked').textContent = blockedCount;
+
+        document.querySelectorAll('[data-filter]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.filter === uiState.filter);
+        });
+
+        // 4. Bulk Wash Bar
+        if (blockedCount >= 2) {
+          bulkWashTextEl.textContent = `${blockedCount} ${catPlural.toLowerCase()} need washing for ${userDisplay}`;
+          bulkWashBarEl.classList.remove('hidden');
+        } else {
+          bulkWashBarEl.classList.add('hidden');
+        }
+
+        // 5. Filter Items
+        const filteredItems = catItems.filter((item) => {
+          const isBlocked = item.wears >= item.maxWears;
+          if (uiState.filter === 'ready') return !isBlocked;
+          if (uiState.filter === 'blocked') return isBlocked;
+          return true;
+        });
+
+        wardrobeListEl.innerHTML = '';
+
+        if (filteredItems.length === 0) {
+          brandToolbarEl.classList.add('hidden');
+          emptyStateEl.classList.remove('hidden');
+
+          if (totalCount === 0) {
+            emptyTitleEl.textContent = `No ${catPlural.toLowerCase()} yet for ${userDisplay}`;
+            emptyDescEl.textContent = `Tap "+ Add ${catSingular}" to add ${userDisplay}'s ${catPlural.toLowerCase()} (defaults to ${uiState.category === 'sweaters' ? 5 : 10} wears before wash).`;
+            emptyAddTextEl.textContent = `+ Add ${catSingular}`;
+            emptyAddBtnEl.classList.remove('hidden');
+          } else {
+            emptyTitleEl.textContent = `No ${catPlural.toLowerCase()} match this filter`;
+            emptyDescEl.textContent = 'Switch filter tabs above to view all items.';
+            emptyAddBtnEl.classList.add('hidden');
           }
           return;
         }
 
-        const id = btn.dataset.id;
-        const items = getCurrentUserItems();
-        const item = items.find((i) => i.id === id);
+        emptyStateEl.classList.add('hidden');
+
+        // 6. Group Filtered Items by Brand
+        const brandMap = new Map();
+        filteredItems.forEach((item) => {
+          const bName = normalizeBrand(item.brand);
+          const key = bName.toLowerCase();
+          if (!brandMap.has(key)) {
+            brandMap.set(key, {
+              brandName: bName,
+              accordionKey: getBrandKey(bName),
+              items: []
+            });
+          }
+          brandMap.get(key).items.push(item);
+        });
+
+        const groups = Array.from(brandMap.values());
+
+        // Toolbar Expand/Collapse All
+        brandToolbarEl.classList.remove('hidden');
+        brandSummaryLabelEl.textContent = `${groups.length} Brand${groups.length === 1 ? '' : 's'} • ${filteredItems.length} Item${filteredItems.length === 1 ? '' : 's'}`;
+        const anyOpen = groups.some((g) => Boolean(uiState.expandedBrands[g.accordionKey]));
+        toggleAllBrandsBtnEl.textContent = anyOpen ? 'Collapse All' : 'Expand All';
+        toggleAllBrandsBtnEl.dataset.mode = anyOpen ? 'collapse' : 'expand';
+
+        // 7. Render Brand Accordions & Cards
+        groups.forEach((group) => {
+          const isOpen = Boolean(uiState.expandedBrands[group.accordionKey]);
+          const washNeededCount = group.items.filter((i) => i.wears >= i.maxWears).length;
+          const lowCount = group.items.filter((i) => i.wears < i.maxWears && i.maxWears - i.wears <= 2).length;
+
+          let pillHtml = '';
+          if (washNeededCount > 0) {
+            pillHtml = `<span class="status-pill wash">${washNeededCount} needs wash</span>`;
+          } else if (lowCount > 0) {
+            pillHtml = `<span class="status-pill low">${lowCount} low</span>`;
+          }
+
+          const section = document.createElement('section');
+          section.className = `brand-accordion ${washNeededCount > 0 ? 'has-wash' : ''}`;
+
+          const itemsHtml = group.items.map((item) => {
+            const max = item.maxWears || 10;
+            const wears = Math.min(Math.max(0, item.wears), max);
+            const isBlocked = wears >= max;
+            const remaining = max - wears;
+            const isWarning = !isBlocked && remaining <= 2;
+            const pct = Math.round((wears / max) * 100);
+            const swatch = item.colorHex || inferColorHex(item.name);
+
+            let cardStateClass = '';
+            let badgeHtml = `<span class="item-badge ready">Ready</span>`;
+            let fillColor = '#10b981';
+
+            if (isBlocked) {
+              cardStateClass = 'blocked';
+              badgeHtml = `<span class="item-badge needs-wash">NEEDS WASH</span>`;
+              fillColor = '#f43f5e';
+            } else if (isWarning) {
+              cardStateClass = 'warning';
+              badgeHtml = `<span class="item-badge low">${remaining} left</span>`;
+              fillColor = '#f59e0b';
+            }
+
+            const actionsHtml = isBlocked
+              ? `
+                <button type="button" disabled class="action-btn btn-locked">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                  <span>Blocked</span>
+                </button>
+                <button type="button" class="action-btn btn-wash-primary" data-action="wash" data-id="${escapeHtml(item.id)}">
+                  <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>Wash &amp; Reset</span>
+                </button>
+              `
+              : `
+                <button type="button" class="action-btn btn-wear" data-action="wear" data-id="${escapeHtml(item.id)}">+1 Wear</button>
+                <button type="button" class="action-btn btn-undo" data-action="undo" data-id="${escapeHtml(item.id)}" ${wears === 0 ? 'disabled' : ''}>-1</button>
+                <button type="button" class="action-btn btn-wash" data-action="wash" data-id="${escapeHtml(item.id)}" ${wears === 0 ? 'disabled' : ''}>Wash</button>
+              `;
+
+            return `
+              <div class="item-card ${cardStateClass}">
+                <div class="item-top">
+                  <div class="item-title-wrap">
+                    <span class="color-swatch" style="background-color:${escapeHtml(swatch)};"></span>
+                    <span class="item-name">${escapeHtml(item.name)}</span>
+                  </div>
+                  <div class="item-top-right">
+                    ${badgeHtml}
+                    <button type="button" class="delete-icon-btn" data-action="delete" data-id="${escapeHtml(item.id)}" aria-label="Delete ${escapeHtml(item.name)}">
+                      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="progress-section">
+                  <div class="progress-labels">
+                    <span class="progress-wears">${wears} / ${max} wears</span>
+                    <span class="progress-pct">${pct}%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width:${pct}%;background-color:${fillColor};"></div>
+                  </div>
+                </div>
+
+                <div class="item-actions">
+                  ${actionsHtml}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          section.innerHTML = `
+            <button type="button" class="brand-header" data-action="toggle-brand" data-brand-key="${escapeHtml(group.accordionKey)}" aria-expanded="${isOpen ? 'true' : 'false'}">
+              <div class="brand-header-left">
+                ${getBrandLogoMarkup(group.brandName)}
+                <div class="brand-info">
+                  <div class="brand-name">${escapeHtml(group.brandName)}</div>
+                  <div class="brand-sub">${group.items.length} ${group.items.length === 1 ? 'item' : 'items'}</div>
+                </div>
+              </div>
+              <div class="brand-header-right">
+                ${pillHtml}
+                <div class="chevron-box">
+                  <svg class="chevron-icon ${isOpen ? 'open' : ''}" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+            </button>
+            <div class="brand-body ${isOpen ? '' : 'hidden'}">
+              ${itemsHtml}
+            </div>
+          `;
+
+          wardrobeListEl.appendChild(section);
+        });
+      }
+
+      /* ---------------------------------------------------------
+         9. EVENT LISTENERS (TABS, ACCORDIONS, CARDS & MODALS)
+         --------------------------------------------------------- */
+      // User Switcher
+      document.querySelectorAll('[data-user]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextUser = btn.dataset.user;
+          if (nextUser === 'elie' || nextUser === 'joey') {
+            uiState.user = nextUser;
+            saveAllLocal();
+            render();
+          }
+        });
+      });
+
+      // Category Switcher
+      document.querySelectorAll('[data-category]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextCat = btn.dataset.category;
+          if (nextCat === 'pants' || nextCat === 'sweaters') {
+            uiState.category = nextCat;
+            saveAllLocal();
+            render();
+          }
+        });
+      });
+
+      // Filter Switcher
+      document.querySelectorAll('[data-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          uiState.filter = btn.dataset.filter;
+          saveAllLocal();
+          render();
+        });
+      });
+
+      // Expand All / Collapse All
+      toggleAllBrandsBtnEl.addEventListener('click', () => {
+        const expand = toggleAllBrandsBtnEl.dataset.mode === 'expand';
+        const items = (data[uiState.user] || []).filter((i) => i.category === uiState.category);
+        items.forEach((item) => {
+          uiState.expandedBrands[getBrandKey(item.brand)] = expand;
+        });
+        saveAllLocal();
+        render();
+      });
+
+      // Bulk Wash All Ready
+      document.getElementById('washAllReadyBtn').addEventListener('click', () => {
+        const items = data[uiState.user] || [];
+        let count = 0;
+        items.forEach((item) => {
+          if (item.category === uiState.category && item.wears >= item.maxWears) {
+            item.wears = 0;
+            count += 1;
+          }
+        });
+        if (count > 0) {
+          render();
+          pushToGitHub(true);
+          showToast(`Washed & reset ${count} item${count === 1 ? '' : 's'}!`, 'success');
+        }
+      });
+
+      // Delegated Click Handler for Accordions & Item Buttons
+      wardrobeListEl.addEventListener('click', (e) => {
+        const actionEl = e.target.closest('[data-action]');
+        if (!actionEl) return;
+
+        const action = actionEl.dataset.action;
+
+        if (action === 'toggle-brand') {
+          const key = actionEl.dataset.brandKey;
+          uiState.expandedBrands[key] = !uiState.expandedBrands[key];
+          saveAllLocal();
+          render();
+          return;
+        }
+
+        const itemId = actionEl.dataset.id;
+        const list = data[uiState.user] || [];
+        const item = list.find((i) => i.id === itemId);
         if (!item) return;
 
         if (action === 'wear') {
           if (item.wears < item.maxWears) {
             item.wears += 1;
             render();
-            pushToGitHub();
+            pushToGitHub(true);
             if (item.wears >= item.maxWears) {
-              showToast(`${getUserDisplayName()}'s ${item.brand} (${item.color}) reached ${item.maxWears} wears — Blocked until washed!`, 'error');
+              showToast(`${item.brand} (${item.name}) hit ${item.maxWears}/${item.maxWears} wears — NEEDS WASH!`, 'error');
             }
           }
         } else if (action === 'undo') {
           if (item.wears > 0) {
             item.wears -= 1;
             render();
-            pushToGitHub();
+            pushToGitHub(true);
           }
         } else if (action === 'wash') {
           item.wears = 0;
           render();
-          pushToGitHub();
-          showToast(`${getUserDisplayName()}'s ${item.brand} (${item.color}) washed & ready!`, 'success');
-        } else if (action === 'edit') {
-          openItemModal(item);
+          pushToGitHub(true);
+          showToast(`${item.brand} (${item.name}) washed & reset to 0!`, 'success');
+        } else if (action === 'delete') {
+          openDeleteModal(item);
         }
       });
 
-      // Filter Tabs
-      document.querySelectorAll('.filter-tab').forEach((tab) => {
-        tab.addEventListener('click', () => {
-          currentFilter = tab.dataset.filter;
-          document.querySelectorAll('.filter-tab').forEach((t) => {
-            t.classList.remove('bg-slate-900', 'text-white', 'dark:bg-white', 'dark:text-zinc-900', 'shadow-sm');
-            t.classList.add('bg-slate-100', 'text-slate-600', 'dark:bg-zinc-800', 'dark:text-zinc-300');
-          });
-          tab.classList.remove('bg-slate-100', 'text-slate-600', 'dark:bg-zinc-800', 'dark:text-zinc-300');
-          tab.classList.add('bg-slate-900', 'text-white', 'dark:bg-white', 'dark:text-zinc-900', 'shadow-sm');
-          render();
-        });
-      });
+      /* ---------------------------------------------------------
+         10. ADD ITEM MODAL & SWATCH PICKER
+         --------------------------------------------------------- */
+      const addModal = document.getElementById('addModal');
+      const addModalTitle = document.getElementById('addModalTitle');
+      const addItemUser = document.getElementById('addItemUser');
+      const addItemCategory = document.getElementById('addItemCategory');
+      const addBrandSelect = document.getElementById('addBrandSelect');
+      const customBrandGroup = document.getElementById('customBrandGroup');
+      const addCustomBrand = document.getElementById('addCustomBrand');
+      const addItemName = document.getElementById('addItemName');
+      const addMaxWears = document.getElementById('addMaxWears');
+      const swatchPicker = document.getElementById('swatchPicker');
 
-      // Auto-adjust default Max Wears when switching Category on a new item
-      itemCategoryEl.addEventListener('change', () => {
-        if (!editItemIdEl.value) {
-          itemMaxWearsEl.value = itemCategoryEl.value === 'sweaters' ? 5 : 10;
-        }
-      });
-
-      // Brand Quick-Select Pills in Add/Edit Modal
-      document.querySelectorAll('.brand-preset-pill').forEach((pill) => {
-        pill.addEventListener('click', () => {
-          itemBrandEl.value = pill.dataset.brandPreset || '';
-          itemColorEl.focus();
-        });
-      });
-
-      // Add / Edit Item Modal Controls
-      function openItemModal(item = null) {
-        if (item) {
-          const userName = getUserDisplayName();
-          itemModalTitleEl.textContent = `Edit ${userName}'s Item`;
-          editItemIdEl.value = item.id;
-          itemUserEl.value = currentUser;
-          itemCategoryEl.value = item.category === 'sweaters' ? 'sweaters' : 'pants';
-          itemBrandEl.value = item.brand;
-          itemColorEl.value = item.color;
-          itemMaxWearsEl.value = item.maxWears || 10;
-          deleteItemBtnEl.classList.remove('hidden');
-        } else {
-          const catSingular = getCategoryDisplayName(currentCategory, true);
-          itemModalTitleEl.textContent = `Add ${catSingular}`;
-          editItemIdEl.value = '';
-          itemUserEl.value = currentUser;
-          itemCategoryEl.value = currentCategory;
-          itemBrandEl.value = '';
-          itemColorEl.value = '';
-          itemMaxWearsEl.value = currentCategory === 'sweaters' ? 5 : 10;
-          deleteItemBtnEl.classList.add('hidden');
-        }
-        itemModalEl.classList.remove('hidden');
-        itemModalEl.classList.add('flex');
+      function renderSwatchPicker() {
+        swatchPicker.innerHTML = SWATCH_PALETTE.map((s) => `
+          <button type="button" class="swatch-option ${s.hex === selectedSwatchHex ? 'selected' : ''}"
+            data-swatch="${s.hex}" title="${s.name}" aria-label="${s.name}"
+            style="background-color:${s.hex};"></button>
+        `).join('');
       }
 
-      function closeItemModal() {
-        itemModalEl.classList.add('hidden');
-        itemModalEl.classList.remove('flex');
+      swatchPicker.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-swatch]');
+        if (!btn) return;
+        selectedSwatchHex = btn.dataset.swatch;
+        renderSwatchPicker();
+      });
+
+      function openAddModal() {
+        const catSingular = uiState.category === 'sweaters' ? 'Sweater' : 'Pants';
+        addModalTitle.textContent = `Add ${catSingular}`;
+        addItemUser.value = uiState.user;
+        addItemCategory.value = uiState.category;
+        addBrandSelect.value = 'J.Crew';
+        customBrandGroup.classList.add('hidden');
+        addCustomBrand.value = '';
+        addItemName.value = '';
+        addMaxWears.value = uiState.category === 'sweaters' ? 5 : 10;
+        selectedSwatchHex = SWATCH_PALETTE[0].hex;
+        renderSwatchPicker();
+        addModal.classList.remove('hidden');
       }
 
-      document.getElementById('openAddModalBtn').addEventListener('click', () => openItemModal(null));
-      document.getElementById('closeItemModalBtn').addEventListener('click', closeItemModal);
+      function closeAddModal() {
+        addModal.classList.add('hidden');
+      }
 
-      itemFormEl.addEventListener('submit', (e) => {
+      document.getElementById('openAddModalBtn').addEventListener('click', openAddModal);
+      emptyAddBtnEl.addEventListener('click', openAddModal);
+      document.getElementById('closeAddModalBtn').addEventListener('click', closeAddModal);
+      addModal.addEventListener('click', (e) => {
+        if (e.target === addModal) closeAddModal();
+      });
+
+      addItemCategory.addEventListener('change', () => {
+        addMaxWears.value = addItemCategory.value === 'sweaters' ? 5 : 10;
+        addModalTitle.textContent = `Add ${addItemCategory.value === 'sweaters' ? 'Sweater' : 'Pants'}`;
+      });
+
+      addBrandSelect.addEventListener('change', () => {
+        const isCustom = addBrandSelect.value === '__custom__';
+        customBrandGroup.classList.toggle('hidden', !isCustom);
+        if (isCustom) addCustomBrand.focus();
+      });
+
+      document.getElementById('addItemForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        const targetUser = itemUserEl.value === 'joey' ? 'joey' : 'elie';
-        const category = itemCategoryEl.value === 'sweaters' ? 'sweaters' : 'pants';
-        const brand = normalizeBrandDisplay(itemBrandEl.value);
-        const color = itemColorEl.value.trim();
-        const maxWears = Math.max(1, parseInt(itemMaxWearsEl.value, 10) || 10);
-        const editId = editItemIdEl.value;
+        const targetUser = addItemUser.value === 'joey' ? 'joey' : 'elie';
+        const category = addItemCategory.value === 'sweaters' ? 'sweaters' : 'pants';
+        const rawBrand = addBrandSelect.value === '__custom__' ? addCustomBrand.value : addBrandSelect.value;
+        const brand = normalizeBrand(rawBrand);
+        const name = addItemName.value.trim();
+        const maxWears = Math.max(1, parseInt(addMaxWears.value, 10) || 10);
 
-        if (!brand || !color) return;
-
-        if (editId) {
-          const currentList = getCurrentUserItems();
-          const existingIdx = currentList.findIndex((i) => i.id === editId);
-          if (existingIdx !== -1) {
-            const existing = currentList[existingIdx];
-            existing.category = category;
-            existing.brand = brand;
-            existing.color = color;
-            existing.maxWears = maxWears;
-            if (existing.wears > maxWears) existing.wears = maxWears;
-
-            // Move item if user selector was changed during edit
-            if (targetUser !== currentUser) {
-              currentList.splice(existingIdx, 1);
-              wardrobes[targetUser].push(existing);
-            }
-          }
-          currentUser = targetUser;
-          currentCategory = category;
-          expandedBrands[getBrandAccordionKey(brand, targetUser, category)] = true;
-          saveExpandedBrands();
-          showToast('Updated clothing item', 'success');
-        } else {
-          wardrobes[targetUser].push({
-            id: `${targetUser}-${category}-${Date.now()}`,
-            category,
-            brand,
-            color,
-            wears: 0,
-            maxWears,
-          });
-          currentUser = targetUser;
-          currentCategory = category;
-          expandedBrands[getBrandAccordionKey(brand, targetUser, category)] = true;
-          saveExpandedBrands();
-          showToast(`Added ${brand} — ${color} to ${getUserDisplayName(targetUser)}'s ${getCategoryDisplayName(category)}`, 'success');
+        if (!brand || !name) {
+          showToast('Please enter both a brand and item name', 'error');
+          return;
         }
 
-        closeItemModal();
+        const newItem = {
+          id: `${targetUser}-${category[0]}-${Date.now()}`,
+          category,
+          brand,
+          name,
+          colorHex: selectedSwatchHex,
+          wears: 0,
+          maxWears
+        };
+
+        if (!Array.isArray(data[targetUser])) data[targetUser] = [];
+        data[targetUser].push(newItem);
+
+        uiState.user = targetUser;
+        uiState.category = category;
+        uiState.expandedBrands[getBrandKey(brand, targetUser, category)] = true;
+
+        closeAddModal();
         render();
-        pushToGitHub();
+        pushToGitHub(true);
+        showToast(`Added ${brand} — ${name}`, 'success');
       });
 
-      deleteItemBtnEl.addEventListener('click', () => {
-        const editId = editItemIdEl.value;
-        if (!editId) return;
-        wardrobes[currentUser] = getCurrentUserItems().filter((i) => i.id !== editId);
-        closeItemModal();
-        render();
-        pushToGitHub();
-        showToast(`Item removed from ${getUserDisplayName()}'s wardrobe`, 'info');
+      /* ---------------------------------------------------------
+         11. DELETE CONFIRMATION MODAL
+         --------------------------------------------------------- */
+      const deleteModal = document.getElementById('deleteModal');
+      const deleteConfirmText = document.getElementById('deleteConfirmText');
+
+      function openDeleteModal(item) {
+        pendingDeleteId = item.id;
+        deleteConfirmText.textContent = `Delete "${item.brand} — ${item.name}" from ${uiState.user === 'joey' ? 'Joey' : 'Elie'}'s wardrobe?`;
+        deleteModal.classList.remove('hidden');
+      }
+
+      function closeDeleteModal() {
+        pendingDeleteId = null;
+        deleteModal.classList.add('hidden');
+      }
+
+      document.getElementById('closeDeleteModalBtn').addEventListener('click', closeDeleteModal);
+      document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
+      deleteModal.addEventListener('click', (e) => {
+        if (e.target === deleteModal) closeDeleteModal();
       });
 
-      // GitHub Settings Modal Controls
+      document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+        if (!pendingDeleteId) return;
+        data[uiState.user] = (data[uiState.user] || []).filter((i) => i.id !== pendingDeleteId);
+        closeDeleteModal();
+        render();
+        pushToGitHub(true);
+        showToast('Item deleted', 'info');
+      });
+
+      /* ---------------------------------------------------------
+         12. GITHUB SETTINGS MODAL & SYNC TRIGGERS
+         --------------------------------------------------------- */
+      const settingsModal = document.getElementById('settingsModal');
+      const ghOwnerInput = document.getElementById('ghOwner');
+      const ghRepoInput = document.getElementById('ghRepo');
+      const ghBranchInput = document.getElementById('ghBranch');
+      const ghTokenInput = document.getElementById('ghToken');
+
       function openSettingsModal() {
-        ghOwnerEl.value = ghConfig.owner || '';
-        ghRepoEl.value = ghConfig.repo || '';
-        ghPathEl.value = ghConfig.path || 'wardrobe-data.json';
-        ghTokenEl.value = ghConfig.token || '';
-        settingsModalEl.classList.remove('hidden');
-        settingsModalEl.classList.add('flex');
+        ghOwnerInput.value = ghConfig.owner || '';
+        ghRepoInput.value = ghConfig.repo || '';
+        ghBranchInput.value = ghConfig.branch || 'main';
+        ghTokenInput.value = ghConfig.token || '';
+        settingsModal.classList.remove('hidden');
       }
 
       function closeSettingsModal() {
-        settingsModalEl.classList.add('hidden');
-        settingsModalEl.classList.remove('flex');
+        settingsModal.classList.add('hidden');
       }
 
       document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
       document.getElementById('syncStatusBtn').addEventListener('click', openSettingsModal);
       document.getElementById('closeSettingsModalBtn').addEventListener('click', closeSettingsModal);
-
-      settingsFormEl.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        ghConfig = {
-          owner: ghOwnerEl.value.trim(),
-          repo: ghRepoEl.value.trim(),
-          path: ghPathEl.value.trim() || 'wardrobe-data.json',
-          token: ghTokenEl.value.trim(),
-        };
-
-        try {
-          localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(ghConfig));
-        } catch (err) {
-          console.error('Failed saving config:', err);
-        }
-
-        closeSettingsModal();
-        if (isGitHubConfigured()) {
-          await pullFromGitHub(false);
-        } else {
-          setSyncStatus('local', 'Local Mode (Tap to connect GitHub)');
-          showToast('Saved in Local Mode', 'info');
-        }
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) closeSettingsModal();
       });
 
-      document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
-        wardrobes = JSON.parse(JSON.stringify(DEFAULT_WARDROBES));
-        closeSettingsModal();
-        render();
-        pushToGitHub();
-        showToast('Restored default wardrobes for Elie & Joey', 'success');
-      });
-
-      document.getElementById('pullBtn').addEventListener('click', () => {
-        if (!isGitHubConfigured()) {
+      document.getElementById('syncNowBtn').addEventListener('click', () => {
+        if (!hasGitHubConfig()) {
           openSettingsModal();
-          showToast('Enter your GitHub repo details first to sync', 'info');
+          showToast('Enter your GitHub repo details to sync', 'info');
         } else {
           pullFromGitHub(false);
         }
       });
 
-      // Initialize App on Load
-      window.addEventListener('load', () => {
-        loadLocal();
-        render();
-        if (isGitHubConfigured()) {
-          pullFromGitHub(true);
+      document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        ghConfig = {
+          owner: ghOwnerInput.value.trim(),
+          repo: ghRepoInput.value.trim(),
+          branch: ghBranchInput.value.trim() || 'main',
+          token: ghTokenInput.value.trim()
+        };
+        try {
+          localStorage.setItem(STORAGE_GH_KEY, JSON.stringify(ghConfig));
+        } catch (err) {
+          console.warn('Could not save GitHub config:', err);
+        }
+        closeSettingsModal();
+        if (hasGitHubConfig()) {
+          await pullFromGitHub(false);
         } else {
-          setSyncStatus('local', 'Local Mode (Tap to connect GitHub)');
+          setSyncIndicator('local', 'Local Only (Tap to connect GitHub)');
+          showToast('Saved in Local Only mode', 'info');
         }
       });
-    })();
+
+      document.getElementById('restoreDefaultsBtn').addEventListener('click', () => {
+        data = createDefaultData();
+        closeSettingsModal();
+        render();
+        pushToGitHub(true);
+        showToast('Restored default Elie & Joey inventory', 'success');
+      });
+
+      /* ---------------------------------------------------------
+         13. INITIAL BOOTSTRAP
+         --------------------------------------------------------- */
+      loadAllLocal();
+      render();
+      if (hasGitHubConfig()) {
+        pullFromGitHub(true);
+      } else {
+        setSyncIndicator('local', 'Local Only (Tap to connect GitHub)');
+      }
+    });
   </script>
 </body>
 </html>
