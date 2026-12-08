@@ -98,7 +98,35 @@
       </div>
 
       <!-- Summary Counters & Filter Tabs -->
-      <div class="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <div class="mt-3 flex items-center gap-2">
+        <!-- Segmented User Switcher: Elie | Joey -->
+        <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 dark:bg-zinc-800 w-full">
+          <button type="button" data-user="elie" class="user-tab btn-press py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-sm">
+            <span>Elie</span>
+            <span id="badgeUserElie" class="px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white hidden">0</span>
+          </button>
+          <button type="button" data-user="joey" class="user-tab btn-press py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-500 dark:text-zinc-400">
+            <span>Joey</span>
+            <span id="badgeUserJoey" class="px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white hidden">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Segmented Category Switcher: Pants | Sweaters -->
+      <div class="mt-2 flex items-center gap-2">
+        <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-100/80 dark:bg-zinc-800/80 w-full border border-slate-200/60 dark:border-zinc-700/50">
+          <button type="button" data-category="pants" class="category-tab btn-press py-1.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-sm">
+            <span>Pants</span>
+            <span id="badgeCatPants" class="px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white hidden">0</span>
+          </button>
+          <button type="button" data-category="sweaters" class="category-tab btn-press py-1.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-zinc-300">
+            <span>Sweaters</span>
+            <span id="badgeCatSweaters" class="px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white hidden">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
         <button data-filter="all" class="filter-tab btn-press flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition bg-slate-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm">
           All (<span id="countAll">0</span>)
         </button>
@@ -106,7 +134,7 @@
           Ready (<span id="countReady">0</span>)
         </button>
         <button data-filter="blocked" class="filter-tab btn-press flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
-          Needs Wash (<span id="countBlocked">0</span>)
+          Wash Ready (<span id="countBlocked">0</span>)
         </button>
       </div>
     </div>
@@ -118,6 +146,14 @@
     <div id="toastBanner" class="hidden mb-4 p-3.5 rounded-2xl text-sm font-medium flex items-center justify-between gap-3 shadow-sm transition-all">
       <span id="toastMessage"></span>
       <button id="closeToastBtn" type="button" class="text-current opacity-70 hover:opacity-100 font-bold px-1">&times;</button>
+    </div>
+
+    <!-- Bulk Wash All Banner (Appears when 2+ items reach max wears) -->
+    <div id="bulkWashBar" class="hidden mb-3.5 p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/70 flex items-center justify-between gap-3">
+      <span id="bulkWashText" class="text-xs font-semibold text-rose-800 dark:text-rose-200">2 items ready to wash</span>
+      <button id="washAllReadyBtn" type="button" class="btn-press px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition">
+        Wash All Ready
+      </button>
     </div>
 
     <!-- Clothing Cards List -->
@@ -132,8 +168,14 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
         </svg>
       </div>
-      <h3 class="text-base font-bold text-slate-900 dark:text-white">No clothes in this view</h3>
-      <p class="text-sm text-slate-500 dark:text-zinc-400 mt-1">Switch filter tabs or tap "+ Add Item" below to add a new garment.</p>
+      <h3 id="emptyStateTitle" class="text-base font-bold text-slate-900 dark:text-white">No clothes in this view</h3>
+      <p id="emptyStateDesc" class="text-sm text-slate-500 dark:text-zinc-400 mt-1">Switch filter tabs or tap "+ Add Item" below to add a new garment.</p>
+      <button id="emptyAddBtn" type="button" class="mt-4 btn-press inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs shadow-sm transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span id="emptyAddBtnText">+ Add Sweater</span>
+      </button>
     </div>
   </main>
 
@@ -144,7 +186,7 @@
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
         </svg>
-        <span>Add Item</span>
+        <span id="fabAddLabel">Add Pants</span>
       </button>
     </div>
   </div>
@@ -166,9 +208,27 @@
       <form id="itemForm" class="space-y-4">
         <input type="hidden" id="editItemId" value="" />
 
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="itemUser" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1.5">User</label>
+            <select id="itemUser" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-zinc-950 text-slate-900 dark:text-white text-base outline-none transition">
+              <option value="elie">Elie</option>
+              <option value="joey">Joey</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="itemCategory" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1.5">Category</label>
+            <select id="itemCategory" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-zinc-950 text-slate-900 dark:text-white text-base outline-none transition">
+              <option value="pants">Pants</option>
+              <option value="sweaters">Sweaters</option>
+            </select>
+          </div>
+        </div>
+
         <div>
           <label for="itemBrand" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1.5">Brand / Style</label>
-          <input id="itemBrand" type="text" required placeholder="e.g., J.Crew, DONY, Banana Republic" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-zinc-950 text-slate-900 dark:text-white text-base outline-none transition" />
+          <input id="itemBrand" type="text" required placeholder="e.g., J.Crew, DKNY, Banana Republic" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-zinc-950 text-slate-900 dark:text-white text-base outline-none transition" />
         </div>
 
         <div class="grid grid-cols-3 gap-3">
@@ -239,7 +299,7 @@
             Save &amp; Sync Now
           </button>
           <button id="resetDefaultsBtn" type="button" class="btn-press py-3.5 px-4 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 font-semibold text-xs hover:bg-slate-200 dark:hover:bg-zinc-700 transition">
-            Restore Default 12 Items
+            Reset Elie &amp; Joey Defaults
           </button>
         </div>
       </form>
@@ -254,27 +314,44 @@
       'use strict';
 
       // Storage Keys
-      const STORAGE_ITEMS_KEY = 'wardrobe_tracker_items_v1';
+      const STORAGE_ITEMS_KEY = 'wardrobe_tracker_users_v2';
+      const LEGACY_ITEMS_KEY = 'wardrobe_tracker_items_v1';
+      const STORAGE_ACTIVE_USER_KEY = 'wardrobe_tracker_active_user_v1';
+      const STORAGE_ACTIVE_CAT_KEY = 'wardrobe_tracker_active_cat_v1';
       const STORAGE_CONFIG_KEY = 'wardrobe_tracker_gh_config_v1';
 
-      // Default 12 Wardrobe Items requested
-      const DEFAULT_ITEMS = [
-        { id: 'item-1', brand: 'J.Crew', color: 'Black', wears: 0, maxWears: 10 },
-        { id: 'item-2', brand: 'J.Crew', color: 'Olive Green', wears: 0, maxWears: 10 },
-        { id: 'item-3', brand: 'J.Crew', color: 'Light Blue', wears: 0, maxWears: 10 },
-        { id: 'item-4', brand: 'Banana Republic', color: 'Cream', wears: 0, maxWears: 10 },
-        { id: 'item-5', brand: 'Banana Republic', color: 'Grey', wears: 0, maxWears: 10 },
-        { id: 'item-6', brand: 'DONY', color: 'Blue', wears: 0, maxWears: 10 },
-        { id: 'item-7', brand: 'DONY', color: 'Navy', wears: 0, maxWears: 10 },
-        { id: 'item-8', brand: 'DONY', color: 'Jeans', wears: 0, maxWears: 10 },
-        { id: 'item-9', brand: 'Banana Republic Baggy Linen', color: 'White', wears: 0, maxWears: 10 },
-        { id: 'item-10', brand: 'Banana Republic Baggy Linen', color: 'Cream', wears: 0, maxWears: 10 },
-        { id: 'item-11', brand: 'Abercrombie', color: 'Black', wears: 0, maxWears: 10 },
-        { id: 'item-12', brand: 'Abercrombie', color: 'Brown', wears: 0, maxWears: 10 },
-      ];
+      // Default Wardrobes for Elie & Joey (Pants preloaded; Sweaters ready to add)
+      const DEFAULT_WARDROBES = {
+        elie: [
+          { id: 'elie-1', category: 'pants', brand: 'J.Crew', color: 'Black', wears: 0, maxWears: 10 },
+          { id: 'elie-2', category: 'pants', brand: 'J.Crew', color: 'Olive Green', wears: 0, maxWears: 10 },
+          { id: 'elie-3', category: 'pants', brand: 'J.Crew', color: 'Light Blue', wears: 0, maxWears: 10 },
+          { id: 'elie-4', category: 'pants', brand: 'Banana Republic', color: 'Cream', wears: 0, maxWears: 10 },
+          { id: 'elie-5', category: 'pants', brand: 'Banana Republic', color: 'Grey', wears: 0, maxWears: 10 },
+          { id: 'elie-6', category: 'pants', brand: 'DKNY', color: 'Blue Navy', wears: 0, maxWears: 10 },
+          { id: 'elie-7', category: 'pants', brand: 'DKNY', color: 'Jeans', wears: 0, maxWears: 10 },
+          { id: 'elie-8', category: 'pants', brand: 'Banana Republic (Baggy Linen)', color: 'Cream', wears: 0, maxWears: 10 },
+          { id: 'elie-10', category: 'pants', brand: 'Abercrombie', color: 'Black', wears: 0, maxWears: 10 },
+          { id: 'elie-11', category: 'pants', brand: 'Abercrombie', color: 'Brown', wears: 0, maxWears: 10 },
+        ],
+        joey: [
+          { id: 'joey-1', category: 'pants', brand: 'J.Crew', color: 'Black', wears: 0, maxWears: 10 },
+          { id: 'joey-2', category: 'pants', brand: 'J.Crew', color: 'Khaki', wears: 0, maxWears: 10 },
+          { id: 'joey-3', category: 'pants', brand: 'J.Crew', color: 'Blue Navy', wears: 0, maxWears: 10 },
+          { id: 'joey-4', category: 'pants', brand: 'J.Crew', color: 'Grey', wears: 0, maxWears: 10 },
+          { id: 'joey-5', category: 'pants', brand: 'J.Crew', color: 'Stone', wears: 0, maxWears: 10 },
+          { id: 'joey-6', category: 'pants', brand: 'DKNY', color: 'Brown', wears: 0, maxWears: 10 },
+          { id: 'joey-7', category: 'pants', brand: 'DKNY', color: 'Blue Jeans', wears: 0, maxWears: 10 },
+        ],
+      };
 
       // App State
-      let items = [];
+      let wardrobes = {
+        elie: [],
+        joey: [],
+      };
+      let currentUser = 'elie'; // 'elie' | 'joey'
+      let currentCategory = 'pants'; // 'pants' | 'sweaters'
       let currentFilter = 'all'; // 'all' | 'ready' | 'blocked'
       let ghConfig = {
         owner: '',
@@ -288,9 +365,20 @@
       // DOM References
       const wardrobeListEl = document.getElementById('wardrobeList');
       const emptyStateEl = document.getElementById('emptyState');
+      const emptyStateTitleEl = document.getElementById('emptyStateTitle');
+      const emptyStateDescEl = document.getElementById('emptyStateDesc');
+      const emptyAddBtnEl = document.getElementById('emptyAddBtn');
+      const emptyAddBtnTextEl = document.getElementById('emptyAddBtnText');
+      const fabAddLabelEl = document.getElementById('fabAddLabel');
       const countAllEl = document.getElementById('countAll');
       const countReadyEl = document.getElementById('countReady');
       const countBlockedEl = document.getElementById('countBlocked');
+      const badgeUserElieEl = document.getElementById('badgeUserElie');
+      const badgeUserJoeyEl = document.getElementById('badgeUserJoey');
+      const badgeCatPantsEl = document.getElementById('badgeCatPants');
+      const badgeCatSweatersEl = document.getElementById('badgeCatSweaters');
+      const bulkWashBarEl = document.getElementById('bulkWashBar');
+      const bulkWashTextEl = document.getElementById('bulkWashText');
       const syncDotEl = document.getElementById('syncDot');
       const syncTextEl = document.getElementById('syncText');
       const pullIconEl = document.getElementById('pullIcon');
@@ -303,6 +391,8 @@
       const itemModalTitleEl = document.getElementById('itemModalTitle');
       const itemFormEl = document.getElementById('itemForm');
       const editItemIdEl = document.getElementById('editItemId');
+      const itemUserEl = document.getElementById('itemUser');
+      const itemCategoryEl = document.getElementById('itemCategory');
       const itemBrandEl = document.getElementById('itemBrand');
       const itemColorEl = document.getElementById('itemColor');
       const itemMaxWearsEl = document.getElementById('itemMaxWears');
@@ -315,35 +405,106 @@
       const ghPathEl = document.getElementById('ghPath');
       const ghTokenEl = document.getElementById('ghToken');
 
-      // Color Swatch Resolver
+      // Visual Color Swatch Helper
       function getColorSwatchStyle(colorName) {
-        const c = (colorName || '').toLowerCase().trim();
-        const map = {
-          'black': '#18181b',
-          'olive green': '#556b2f',
-          'olive': '#556b2f',
-          'light blue': '#7dd3fc',
-          'cream': '#f5f0e1',
-          'grey': '#9ca3af',
-          'gray': '#9ca3af',
-          'blue': '#2563eb',
-          'navy': '#1e3a8a',
-          'jeans': '#3b6998',
-          'denim': '#3b6998',
-          'white': '#ffffff',
-          'brown': '#78350f',
-          'tan': '#d2b48c',
-          'beige': '#e5d3b3',
-          'khaki': '#c3b091',
-          'green': '#16a34a',
-          'red': '#dc2626',
-          'burgundy': '#7f1d1d',
+        const c = String(colorName || '').toLowerCase();
+        if (c.includes('black')) return '#18181b';
+        if (c.includes('olive')) return '#556b2f';
+        if (c.includes('light blue')) return '#7dd3fc';
+        if (c.includes('navy')) return '#1e3a8a';
+        if (c.includes('jeans') || c.includes('blue')) return '#2563eb';
+        if (c.includes('cream')) return '#f5f0e1';
+        if (c.includes('white')) return '#f8fafc';
+        if (c.includes('grey') || c.includes('gray')) return '#71717a';
+        if (c.includes('khaki')) return '#c3b091';
+        if (c.includes('stone')) return '#d6d3d1';
+        if (c.includes('brown')) return '#6b4423';
+        if (c.includes('green')) return '#16a34a';
+        if (c.includes('red') || c.includes('burgundy')) return '#b91c1c';
+        return '#6366f1';
+      }
+
+      // Normalize & Upgrade Legacy Data (Fixes DONY -> DKNY, preserves existing wear counts, adds Joey & categories)
+      function normalizeAndMigrateData(raw) {
+        let changed = false;
+
+        const normalizeItem = (item) => {
+          const updated = { ...item };
+          if (typeof updated.brand === 'string' && updated.brand.trim().toUpperCase() === 'DONY') {
+            updated.brand = 'DKNY';
+            changed = true;
+          }
+          if (
+            typeof updated.brand === 'string' &&
+            updated.brand.trim().toLowerCase() === 'banana republic' &&
+            typeof updated.color === 'string' &&
+            updated.color.toLowerCase().startsWith('baggy linen ')
+          ) {
+            updated.brand = 'Banana Republic (Baggy Linen)';
+            updated.color = updated.color.replace(/^baggy linen\s+/i, '').trim();
+            changed = true;
+          }
+          const validCat = updated.category === 'sweaters' ? 'sweaters' : 'pants';
+          if (updated.category !== validCat) {
+            updated.category = validCat;
+            changed = true;
+          }
+          return updated;
         };
-        if (map[c]) return map[c];
-        for (const key of Object.keys(map)) {
-          if (c.includes(key)) return map[key];
+
+        // Case 1: Legacy single array from v1 (belongs to Elie as pants; preserves wear counts)
+        if (Array.isArray(raw)) {
+          const migratedElie = raw.map(normalizeItem);
+          return {
+            migrated: true,
+            data: {
+              elie: migratedElie.length > 0 ? migratedElie : JSON.parse(JSON.stringify(DEFAULT_WARDROBES.elie)),
+              joey: JSON.parse(JSON.stringify(DEFAULT_WARDROBES.joey)),
+            },
+          };
         }
-        return '#6366f1'; // Fallback indigo swatch
+
+        // Case 2: Multi-user object { elie: [...], joey: [...] }
+        if (raw && typeof raw === 'object') {
+          const elieList = Array.isArray(raw.elie)
+            ? raw.elie.map(normalizeItem)
+            : JSON.parse(JSON.stringify(DEFAULT_WARDROBES.elie));
+
+          const joeyList = Array.isArray(raw.joey)
+            ? raw.joey.map(normalizeItem)
+            : JSON.parse(JSON.stringify(DEFAULT_WARDROBES.joey));
+
+          if (!Array.isArray(raw.elie) || !Array.isArray(raw.joey)) {
+            changed = true;
+          }
+
+          return {
+            migrated: changed,
+            data: { elie: elieList, joey: joeyList },
+          };
+        }
+
+        return {
+          migrated: true,
+          data: JSON.parse(JSON.stringify(DEFAULT_WARDROBES)),
+        };
+      }
+
+      function getCurrentUserItems() {
+        return wardrobes[currentUser] || [];
+      }
+
+      function getCurrentCategoryItems() {
+        return getCurrentUserItems().filter((item) => (item.category || 'pants') === currentCategory);
+      }
+
+      function getUserDisplayName(userKey = currentUser) {
+        return userKey === 'joey' ? 'Joey' : 'Elie';
+      }
+
+      function getCategoryDisplayName(catKey = currentCategory, singular = false) {
+        if (catKey === 'sweaters') return singular ? 'Sweater' : 'Sweaters';
+        return singular ? 'Pants' : 'Pants';
       }
 
       // Show Toast Message (Never uses alert())
@@ -413,7 +574,9 @@
       // Save to LocalStorage
       function saveLocal() {
         try {
-          localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(items));
+          localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(wardrobes));
+          localStorage.setItem(STORAGE_ACTIVE_USER_KEY, currentUser);
+          localStorage.setItem(STORAGE_ACTIVE_CAT_KEY, currentCategory);
         } catch (err) {
           console.error('LocalStorage write failed:', err);
         }
@@ -425,18 +588,37 @@
           if (savedConfig) {
             ghConfig = { ...ghConfig, ...JSON.parse(savedConfig) };
           }
-          const savedItems = localStorage.getItem(STORAGE_ITEMS_KEY);
-          if (savedItems) {
-            const parsed = JSON.parse(savedItems);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              items = parsed;
-              return;
-            }
+          const savedUser = localStorage.getItem(STORAGE_ACTIVE_USER_KEY);
+          if (savedUser === 'elie' || savedUser === 'joey') {
+            currentUser = savedUser;
+          }
+          const savedCat = localStorage.getItem(STORAGE_ACTIVE_CAT_KEY);
+          if (savedCat === 'pants' || savedCat === 'sweaters') {
+            currentCategory = savedCat;
+          }
+
+          const savedV2 = localStorage.getItem(STORAGE_ITEMS_KEY);
+          if (savedV2) {
+            const parsed = JSON.parse(savedV2);
+            const result = normalizeAndMigrateData(parsed);
+            wardrobes = result.data;
+            if (result.migrated) saveLocal();
+            return;
+          }
+
+          // Check legacy v1 local storage to migrate Elie's items smoothly
+          const savedLegacy = localStorage.getItem(LEGACY_ITEMS_KEY);
+          if (savedLegacy) {
+            const parsedLegacy = JSON.parse(savedLegacy);
+            const result = normalizeAndMigrateData(parsedLegacy);
+            wardrobes = result.data;
+            saveLocal();
+            return;
           }
         } catch (err) {
           console.error('LocalStorage read failed:', err);
         }
-        items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        wardrobes = JSON.parse(JSON.stringify(DEFAULT_WARDROBES));
         saveLocal();
       }
 
@@ -462,7 +644,6 @@
           });
 
           if (response.status === 404) {
-            // File does not exist yet in repo; push our current items to create it!
             await pushToGitHub(true);
             return;
           }
@@ -476,14 +657,18 @@
           const decodedText = decodeBase64Unicode(data.content);
           const parsed = JSON.parse(decodedText);
 
-          if (Array.isArray(parsed)) {
-            items = parsed;
-            saveLocal();
-            render();
+          const result = normalizeAndMigrateData(parsed);
+          wardrobes = result.data;
+          saveLocal();
+          render();
+
+          // If GitHub had old single-user format, missing categories, or DONY spelling, push upgraded format back automatically
+          if (result.migrated) {
+            await pushToGitHub(false);
+            if (!silent) showToast('Upgraded GitHub file with Elie & Joey + Pants & Sweaters', 'success');
+          } else {
             setSyncStatus('synced', 'Synced with GitHub');
             if (!silent) showToast('Pulled latest wardrobe data from GitHub', 'success');
-          } else {
-            throw new Error('Invalid JSON array in GitHub file.');
           }
         } catch (error) {
           console.error('GitHub Pull Error:', error);
@@ -515,7 +700,6 @@
         const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${cleanPath}`;
 
         try {
-          // 1. Get current file SHA if it exists
           let currentSha = null;
           const getRes = await fetch(`${apiUrl}?t=${Date.now()}`, {
             method: 'GET',
@@ -533,11 +717,10 @@
             throw new Error(errJson.message || `Status ${getRes.status}`);
           }
 
-          // 2. PUT updated JSON content
-          const jsonString = JSON.stringify(items, null, 2);
+          const jsonString = JSON.stringify(wardrobes, null, 2);
           const bodyPayload = {
             message: isInitialCreate
-              ? 'Initialize wardrobe wear tracker data'
+              ? 'Initialize Elie & Joey wardrobe wear tracker data'
               : `Update wardrobe wears (${new Date().toLocaleString()})`,
             content: encodeBase64Unicode(jsonString),
           };
@@ -577,19 +760,90 @@
         }
       }
 
-      // Render Wardrobe List
+      // Render Active User Switcher, Category Switcher & Wardrobe List
       function render() {
+        // Update User Switcher Tabs & Total Wash-Ready Badges across both Pants & Sweaters
+        const elieBlocked = (wardrobes.elie || []).filter((i) => i.wears >= (i.maxWears || 10)).length;
+        const joeyBlocked = (wardrobes.joey || []).filter((i) => i.wears >= (i.maxWears || 10)).length;
+
+        if (elieBlocked > 0) {
+          badgeUserElieEl.textContent = elieBlocked;
+          badgeUserElieEl.classList.remove('hidden');
+        } else {
+          badgeUserElieEl.classList.add('hidden');
+        }
+
+        if (joeyBlocked > 0) {
+          badgeUserJoeyEl.textContent = joeyBlocked;
+          badgeUserJoeyEl.classList.remove('hidden');
+        } else {
+          badgeUserJoeyEl.classList.add('hidden');
+        }
+
+        document.querySelectorAll('.user-tab').forEach((tab) => {
+          const isSelected = tab.dataset.user === currentUser;
+          if (isSelected) {
+            tab.classList.add('bg-white', 'dark:bg-zinc-900', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+            tab.classList.remove('text-slate-500', 'dark:text-zinc-400');
+          } else {
+            tab.classList.remove('bg-white', 'dark:bg-zinc-900', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+            tab.classList.add('text-slate-500', 'dark:text-zinc-400');
+          }
+        });
+
+        // Update Category Switcher Tabs & Per-Category Wash-Ready Badges
+        const userItems = getCurrentUserItems();
+        const pantsBlocked = userItems.filter((i) => (i.category || 'pants') === 'pants' && i.wears >= (i.maxWears || 10)).length;
+        const sweatersBlocked = userItems.filter((i) => i.category === 'sweaters' && i.wears >= (i.maxWears || 10)).length;
+
+        if (pantsBlocked > 0) {
+          badgeCatPantsEl.textContent = pantsBlocked;
+          badgeCatPantsEl.classList.remove('hidden');
+        } else {
+          badgeCatPantsEl.classList.add('hidden');
+        }
+
+        if (sweatersBlocked > 0) {
+          badgeCatSweatersEl.textContent = sweatersBlocked;
+          badgeCatSweatersEl.classList.remove('hidden');
+        } else {
+          badgeCatSweatersEl.classList.add('hidden');
+        }
+
+        document.querySelectorAll('.category-tab').forEach((tab) => {
+          const isSelected = tab.dataset.category === currentCategory;
+          if (isSelected) {
+            tab.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+            tab.classList.remove('text-slate-600', 'dark:text-zinc-300');
+          } else {
+            tab.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+            tab.classList.add('text-slate-600', 'dark:text-zinc-300');
+          }
+        });
+
+        // Update Floating Action Button Label
+        fabAddLabelEl.textContent = `Add ${getCategoryDisplayName(currentCategory, true)}`;
+
+        const items = getCurrentCategoryItems();
         const totalCount = items.length;
-        const blockedCount = items.filter((item) => item.wears >= item.maxWears).length;
+        const blockedCount = items.filter((item) => item.wears >= (item.maxWears || 10)).length;
         const readyCount = totalCount - blockedCount;
 
         countAllEl.textContent = totalCount;
         countReadyEl.textContent = readyCount;
         countBlockedEl.textContent = blockedCount;
 
+        // Show Bulk Wash banner when 2+ items in current user's category reach max wears
+        if (blockedCount >= 2) {
+          bulkWashTextEl.textContent = `${blockedCount} ${getCategoryDisplayName().toLowerCase()} ready to wash for ${getUserDisplayName()}`;
+          bulkWashBarEl.classList.remove('hidden');
+        } else {
+          bulkWashBarEl.classList.add('hidden');
+        }
+
         // Filter items
         const filtered = items.filter((item) => {
-          const isBlocked = item.wears >= item.maxWears;
+          const isBlocked = item.wears >= (item.maxWears || 10);
           if (currentFilter === 'ready') return !isBlocked;
           if (currentFilter === 'blocked') return isBlocked;
           return true;
@@ -598,6 +852,21 @@
         wardrobeListEl.innerHTML = '';
 
         if (filtered.length === 0) {
+          const userName = getUserDisplayName();
+          const catPlural = getCategoryDisplayName();
+          const catSingular = getCategoryDisplayName(currentCategory, true);
+
+          if (totalCount === 0) {
+            emptyStateTitleEl.textContent = `No ${catPlural.toLowerCase()} yet for ${userName}`;
+            emptyStateDescEl.textContent = `Tap "+ Add ${catSingular}" below to add ${userName}'s ${catPlural.toLowerCase()} in seconds.`;
+            emptyAddBtnTextEl.textContent = `+ Add ${catSingular}`;
+            emptyAddBtnEl.classList.remove('hidden');
+          } else {
+            emptyStateTitleEl.textContent = `No ${catPlural.toLowerCase()} in this filter`;
+            emptyStateDescEl.textContent = `Switch filter tabs above or tap "+ Add ${catSingular}" below.`;
+            emptyAddBtnEl.classList.add('hidden');
+          }
+
           emptyStateEl.classList.remove('hidden');
           return;
         } else {
@@ -613,14 +882,13 @@
           const pct = Math.round((wears / max) * 100);
           const swatchHex = getColorSwatchStyle(item.color);
 
-          // Card Styling based on state
           let cardBorder = 'border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900';
           let badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">Ready</span>`;
           let barColor = 'bg-emerald-500';
 
           if (isBlocked) {
             cardBorder = 'border-rose-300 dark:border-rose-800/80 bg-rose-50/40 dark:bg-rose-950/20';
-            badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/80 dark:text-rose-200">Needs Wash — Blocked</span>`;
+            badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/80 dark:text-rose-200">WASH READY / BLOCKED</span>`;
             barColor = 'bg-rose-500';
           } else if (isWarning) {
             cardBorder = 'border-amber-300/90 dark:border-amber-800/70 bg-white dark:bg-zinc-900';
@@ -670,13 +938,13 @@
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                       </svg>
-                      <span>Blocked (10/10)</span>
+                      <span>Blocked (${max}/${max})</span>
                     </button>
                     <button type="button" data-action="wash" data-id="${item.id}" class="btn-press flex-[1.2] py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-1.5">
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                       </svg>
-                      <span>Mark Washed (Reset)</span>
+                      <span>Mark Washed</span>
                     </button>
                   `
                   : `
@@ -708,6 +976,50 @@
           .replace(/'/g, '&#039;');
       }
 
+      // User Switcher Listener
+      document.querySelectorAll('.user-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const selected = tab.dataset.user;
+          if (selected === 'elie' || selected === 'joey') {
+            currentUser = selected;
+            saveLocal();
+            render();
+          }
+        });
+      });
+
+      // Category Switcher Listener (Pants | Sweaters)
+      document.querySelectorAll('.category-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const selected = tab.dataset.category;
+          if (selected === 'pants' || selected === 'sweaters') {
+            currentCategory = selected;
+            saveLocal();
+            render();
+          }
+        });
+      });
+
+      // Empty State Quick-Add Button
+      emptyAddBtnEl.addEventListener('click', () => openItemModal(null));
+
+      // Bulk Wash All Ready Listener (resets blocked items in active user's active category)
+      document.getElementById('washAllReadyBtn').addEventListener('click', () => {
+        const items = getCurrentCategoryItems();
+        let resetCount = 0;
+        items.forEach((item) => {
+          if (item.wears >= (item.maxWears || 10)) {
+            item.wears = 0;
+            resetCount++;
+          }
+        });
+        if (resetCount > 0) {
+          render();
+          pushToGitHub();
+          showToast(`Reset ${resetCount} washed ${getCategoryDisplayName().toLowerCase()} for ${getUserDisplayName()}!`, 'success');
+        }
+      });
+
       // Event Delegation for Wardrobe Card Buttons
       wardrobeListEl.addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-action]');
@@ -715,6 +1027,7 @@
 
         const action = btn.dataset.action;
         const id = btn.dataset.id;
+        const items = getCurrentUserItems();
         const item = items.find((i) => i.id === id);
         if (!item) return;
 
@@ -724,7 +1037,7 @@
             render();
             pushToGitHub();
             if (item.wears >= item.maxWears) {
-              showToast(`${item.brand} (${item.color}) reached ${item.maxWears} wears — Blocked until washed!`, 'error');
+              showToast(`${getUserDisplayName()}'s ${item.brand} (${item.color}) reached ${item.maxWears} wears — Blocked until washed!`, 'error');
             }
           }
         } else if (action === 'undo') {
@@ -737,7 +1050,7 @@
           item.wears = 0;
           render();
           pushToGitHub();
-          showToast(`${item.brand} (${item.color}) washed & ready to wear!`, 'success');
+          showToast(`${getUserDisplayName()}'s ${item.brand} (${item.color}) washed & ready!`, 'success');
         } else if (action === 'edit') {
           openItemModal(item);
         }
@@ -757,21 +1070,34 @@
         });
       });
 
+      // Auto-adjust default Max Wears when switching Category on a new item
+      itemCategoryEl.addEventListener('change', () => {
+        if (!editItemIdEl.value) {
+          itemMaxWearsEl.value = itemCategoryEl.value === 'sweaters' ? 5 : 10;
+        }
+      });
+
       // Add / Edit Item Modal Controls
       function openItemModal(item = null) {
         if (item) {
-          itemModalTitleEl.textContent = 'Edit Clothing Item';
+          const userName = getUserDisplayName();
+          itemModalTitleEl.textContent = `Edit ${userName}'s Item`;
           editItemIdEl.value = item.id;
+          itemUserEl.value = currentUser;
+          itemCategoryEl.value = item.category === 'sweaters' ? 'sweaters' : 'pants';
           itemBrandEl.value = item.brand;
           itemColorEl.value = item.color;
           itemMaxWearsEl.value = item.maxWears || 10;
           deleteItemBtnEl.classList.remove('hidden');
         } else {
-          itemModalTitleEl.textContent = 'Add Clothing Item';
+          const catSingular = getCategoryDisplayName(currentCategory, true);
+          itemModalTitleEl.textContent = `Add ${catSingular}`;
           editItemIdEl.value = '';
+          itemUserEl.value = currentUser;
+          itemCategoryEl.value = currentCategory;
           itemBrandEl.value = '';
           itemColorEl.value = '';
-          itemMaxWearsEl.value = 10;
+          itemMaxWearsEl.value = currentCategory === 'sweaters' ? 5 : 10;
           deleteItemBtnEl.classList.add('hidden');
         }
         itemModalEl.classList.remove('hidden');
@@ -788,6 +1114,8 @@
 
       itemFormEl.addEventListener('submit', (e) => {
         e.preventDefault();
+        const targetUser = itemUserEl.value === 'joey' ? 'joey' : 'elie';
+        const category = itemCategoryEl.value === 'sweaters' ? 'sweaters' : 'pants';
         const brand = itemBrandEl.value.trim();
         const color = itemColorEl.value.trim();
         const maxWears = Math.max(1, parseInt(itemMaxWearsEl.value, 10) || 10);
@@ -796,23 +1124,37 @@
         if (!brand || !color) return;
 
         if (editId) {
-          const existing = items.find((i) => i.id === editId);
-          if (existing) {
+          const currentList = getCurrentUserItems();
+          const existingIdx = currentList.findIndex((i) => i.id === editId);
+          if (existingIdx !== -1) {
+            const existing = currentList[existingIdx];
+            existing.category = category;
             existing.brand = brand;
             existing.color = color;
             existing.maxWears = maxWears;
             if (existing.wears > maxWears) existing.wears = maxWears;
+
+            // Move item if user selector was changed during edit
+            if (targetUser !== currentUser) {
+              currentList.splice(existingIdx, 1);
+              wardrobes[targetUser].push(existing);
+            }
           }
+          currentUser = targetUser;
+          currentCategory = category;
           showToast('Updated clothing item', 'success');
         } else {
-          items.push({
-            id: 'item-' + Date.now(),
+          wardrobes[targetUser].push({
+            id: `${targetUser}-${category}-${Date.now()}`,
+            category,
             brand,
             color,
             wears: 0,
             maxWears,
           });
-          showToast(`Added ${brand} — ${color}`, 'success');
+          currentUser = targetUser;
+          currentCategory = category;
+          showToast(`Added ${brand} — ${color} to ${getUserDisplayName(targetUser)}'s ${getCategoryDisplayName(category)}`, 'success');
         }
 
         closeItemModal();
@@ -823,11 +1165,11 @@
       deleteItemBtnEl.addEventListener('click', () => {
         const editId = editItemIdEl.value;
         if (!editId) return;
-        items = items.filter((i) => i.id !== editId);
+        wardrobes[currentUser] = getCurrentUserItems().filter((i) => i.id !== editId);
         closeItemModal();
         render();
         pushToGitHub();
-        showToast('Item removed from wardrobe', 'info');
+        showToast(`Item removed from ${getUserDisplayName()}'s wardrobe`, 'info');
       });
 
       // GitHub Settings Modal Controls
@@ -874,11 +1216,11 @@
       });
 
       document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
-        items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        wardrobes = JSON.parse(JSON.stringify(DEFAULT_WARDROBES));
         closeSettingsModal();
         render();
         pushToGitHub();
-        showToast('Restored all 12 default wardrobe items', 'success');
+        showToast('Restored default wardrobes for Elie & Joey', 'success');
       });
 
       document.getElementById('pullBtn').addEventListener('click', () => {
@@ -903,4 +1245,4 @@
     })();
   </script>
 </body>
-</html>
+</html>```
