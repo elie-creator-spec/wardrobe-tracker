@@ -10,7 +10,7 @@
 
   <style>
     /* =====================================================================
-       DESIGN TOKENS & SELF-CONTAINED MOBILE-FIRST STYLES (ZERO EXTERNAL CDNs)
+       DESIGN TOKENS & MOBILE-FIRST STYLES (ZERO EXTERNAL DEPENDENCIES)
        ===================================================================== */
     :root {
       --bg-app: #09090b;
@@ -60,7 +60,7 @@
     }
 
     body {
-      padding-bottom: calc(var(--sab) + 92px);
+      padding-bottom: calc(var(--sab) + 104px);
     }
 
     button, input, select {
@@ -93,7 +93,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(14, 14, 18, 0.88);
+      background: rgba(14, 14, 18, 0.9);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border-subtle);
@@ -102,7 +102,7 @@
 
     .container {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
       padding-left: 16px;
       padding-right: 16px;
@@ -112,8 +112,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 12px;
+      gap: 10px;
+      padding-bottom: 10px;
     }
 
     .app-title {
@@ -136,6 +136,10 @@
       font-size: 11px;
       font-weight: 600;
       color: var(--text-secondary);
+      max-width: 260px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .sync-dot {
@@ -166,13 +170,14 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
       background: var(--bg-card-elevated);
       border: 1px solid var(--border-subtle);
       display: inline-flex;
@@ -194,8 +199,8 @@
     }
 
     .seg-btn {
-      min-height: 38px;
-      padding: 8px 12px;
+      min-height: 36px;
+      padding: 7px 10px;
       border-radius: 12px;
       font-size: 13px;
       font-weight: 700;
@@ -232,20 +237,21 @@
     /* Filter Tabs */
     .filter-row {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      padding-bottom: 12px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      padding-bottom: 10px;
     }
 
     .filter-btn {
-      min-height: 36px;
-      padding: 6px 8px;
-      border-radius: 11px;
+      min-height: 34px;
+      padding: 5px 6px;
+      border-radius: 10px;
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--text-secondary);
+      white-space: nowrap;
     }
 
     .filter-btn.active {
@@ -255,56 +261,122 @@
       font-weight: 700;
     }
 
-    /* Main Content Area */
+    /* Main Content */
     .main-content {
-      padding-top: 14px;
+      padding-top: 12px;
     }
 
-    /* Toast Banner */
-    .toast {
+    /* Wore Today Strip */
+    .today-strip {
       margin-bottom: 12px;
-      padding: 12px 14px;
+      padding: 10px 12px;
       border-radius: var(--radius-lg);
-      font-size: 13px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
 
-    .toast.info { background: var(--accent-soft); color: #c7d2fe; border-color: rgba(99, 102, 241, 0.35); }
-    .toast.success { background: var(--success-soft); color: #a7f3d0; border-color: rgba(16, 185, 129, 0.35); }
-    .toast.error { background: var(--danger-soft); color: #fecdd3; border-color: rgba(244, 63, 94, 0.35); }
+    .today-strip::-webkit-scrollbar {
+      display: none;
+    }
 
-    /* Bulk Wash Banner */
-    .bulk-wash-bar {
+    .today-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #a5b4fc;
+      flex-shrink: 0;
+    }
+
+    .today-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .today-chip-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    /* Laundry Day Bulk Banner */
+    .laundry-bar {
       margin-bottom: 12px;
       padding: 12px 14px;
       border-radius: var(--radius-lg);
-      background: var(--danger-soft);
-      border: 1px solid rgba(244, 63, 94, 0.35);
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.35);
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
       gap: 10px;
     }
 
-    .bulk-wash-text {
+    .laundry-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .laundry-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #a7f3d0;
+    }
+
+    .laundry-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .laundry-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .laundry-btn-blocked {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--danger);
+      color: #ffffff;
       font-size: 12px;
       font-weight: 700;
-      color: #fecdd3;
     }
 
-    .bulk-wash-btn {
+    .laundry-btn-selected {
       padding: 8px 12px;
       border-radius: 10px;
       background: var(--success);
       color: #ffffff;
       font-size: 12px;
       font-weight: 700;
-      flex-shrink: 0;
+    }
+
+    .laundry-btn-done {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 700;
     }
 
     /* Brand Toolbar */
@@ -312,6 +384,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       margin-bottom: 10px;
       padding: 0 2px;
     }
@@ -320,17 +393,28 @@
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: var(--text-muted);
     }
 
-    .expand-all-btn {
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toolbar-chip-btn {
       padding: 6px 10px;
       border-radius: 10px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
-      color: #818cf8;
+      color: #c7d2fe;
       background: var(--accent-soft);
+    }
+
+    .toolbar-chip-btn.active-mode {
+      background: var(--success);
+      color: #ffffff;
     }
 
     /* Brand Accordion Cards */
@@ -469,9 +553,14 @@
       border-color: rgba(245, 158, 11, 0.4);
     }
 
+    .item-card.selected-wash {
+      border-color: var(--success);
+      box-shadow: 0 0 0 1px var(--success);
+    }
+
     .item-top {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
     }
@@ -483,6 +572,24 @@
       min-width: 0;
     }
 
+    .laundry-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-input);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #ffffff;
+    }
+
+    .laundry-check.checked {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
     .color-swatch {
       width: 22px;
       height: 22px;
@@ -490,6 +597,15 @@
       flex-shrink: 0;
       border: 2px solid rgba(255, 255, 255, 0.25);
       box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    .item-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
     }
 
     .item-name {
@@ -504,12 +620,12 @@
     .item-top-right {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
     .item-badge {
-      padding: 4px 9px;
+      padding: 4px 8px;
       border-radius: var(--radius-pill);
       font-size: 11px;
       font-weight: 700;
@@ -531,25 +647,57 @@
       letter-spacing: 0.03em;
     }
 
-    .delete-icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+    .small-icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--text-muted);
-      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.05);
     }
 
-    .delete-icon-btn:hover {
+    .small-icon-btn.danger:hover {
       color: #fda4af;
       background: var(--danger-soft);
     }
 
+    /* Meta Row: Care Tag, Lifetime Washes, Last Worn & Stale Reminder */
+    .item-meta {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .meta-tag {
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .meta-tag.stale {
+      background: var(--warning-soft);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      font-weight: 700;
+    }
+
+    .meta-tag.archived {
+      background: var(--accent-soft);
+      color: #c7d2fe;
+    }
+
     /* Progress Bar */
     .progress-section {
-      margin-top: 12px;
+      margin-top: 10px;
     }
 
     .progress-labels {
@@ -558,7 +706,7 @@
       justify-content: space-between;
       font-size: 12px;
       font-weight: 600;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .progress-wears {
@@ -639,7 +787,7 @@
     /* Empty State */
     .empty-state {
       text-align: center;
-      padding: 44px 20px;
+      padding: 40px 20px;
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-xl);
@@ -684,8 +832,8 @@
       gap: 6px;
     }
 
-    /* Floating Bottom Add Button */
-    .fab-bar {
+    /* Floating Bottom Toast + FAB */
+    .bottom-dock {
       position: fixed;
       left: 0;
       right: 0;
@@ -693,12 +841,46 @@
       z-index: 25;
       pointer-events: none;
       padding: 12px 16px calc(var(--sab) + 14px);
-      background: linear-gradient(to top, rgba(9, 9, 11, 0.96) 55%, rgba(9, 9, 11, 0));
+      background: linear-gradient(to top, rgba(9, 9, 11, 0.97) 58%, rgba(9, 9, 11, 0));
     }
 
-    .fab-inner {
-      max-width: 520px;
+    .bottom-dock-inner {
+      max-width: 540px;
       margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .floating-toast {
+      pointer-events: auto;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .floating-toast.info { background: #1e2240; color: #e0e7ff; }
+    .floating-toast.success { background: #0d2e24; color: #a7f3d0; border-color: rgba(16, 185, 129, 0.45); }
+    .floating-toast.error { background: #36121c; color: #fecdd3; border-color: rgba(244, 63, 94, 0.45); }
+
+    .toast-undo-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #09090b;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .fab-row {
       display: flex;
       justify-content: flex-end;
     }
@@ -810,22 +992,56 @@
     .swatch-picker-row {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
       margin-top: 6px;
     }
 
     .swatch-option {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       border: 2px solid rgba(255, 255, 255, 0.2);
-      position: relative;
     }
 
     .swatch-option.selected {
       border-color: #ffffff;
       box-shadow: 0 0 0 2px var(--accent);
       transform: scale(1.08);
+    }
+
+    .photo-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .photo-preview-img {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
     }
 
     .btn-primary-full {
@@ -869,12 +1085,61 @@
       line-height: 1.45;
       margin: 0 0 14px;
     }
+
+    /* Stats Drawer Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .stat-num {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .stat-section-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin: 14px 0 8px;
+    }
+
+    .stat-list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
 
   <!-- =========================================================
-       STICKY HEADER: USER SWITCHER, CATEGORY SWITCHER & FILTERS
+       STICKY HEADER: USER, CATEGORY, FILTERS & DRAWER TRIGGERS
        ========================================================= -->
   <header class="app-header">
     <div class="container">
@@ -883,19 +1148,25 @@
           <h1 class="app-title">Wardrobe Tracker</h1>
           <button id="syncStatusBtn" type="button" class="sync-pill">
             <span id="syncDot" class="sync-dot"></span>
-            <span id="syncText">Local Only (Tap to connect GitHub)</span>
+            <span id="syncText">Local Only (Tap for GitHub)</span>
           </button>
         </div>
 
         <div class="header-actions">
+          <button id="openStatsBtn" type="button" class="icon-btn" aria-label="Closet Stats" title="Closet Stats">
+            <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          </button>
+
           <button id="syncNowBtn" type="button" class="icon-btn" aria-label="Sync Now with GitHub" title="Sync Now">
-            <svg id="syncNowIcon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg id="syncNowIcon" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
           </button>
 
           <button id="openSettingsBtn" type="button" class="icon-btn" aria-label="GitHub Sync Settings" title="Settings">
-            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
@@ -903,7 +1174,7 @@
         </div>
       </div>
 
-      <!-- User Segmented Switcher: Elie | Joey -->
+      <!-- User Switcher: Elie | Joey -->
       <div class="segmented-group" role="tablist" aria-label="Select User">
         <button type="button" class="seg-btn active-user" data-user="elie">
           <span>Elie</span>
@@ -915,7 +1186,7 @@
         </button>
       </div>
 
-      <!-- Category Segmented Switcher: Pants | Sweaters -->
+      <!-- Category Switcher: Pants | Sweaters -->
       <div class="segmented-group" role="tablist" aria-label="Select Category">
         <button type="button" class="seg-btn active-cat" data-category="pants">
           <span>Pants</span>
@@ -927,7 +1198,7 @@
         </button>
       </div>
 
-      <!-- Status Filter Row -->
+      <!-- Status & Archive Filter Row -->
       <div class="filter-row">
         <button type="button" class="filter-btn active" data-filter="all">
           All (<span id="countAll">0</span>)
@@ -936,32 +1207,47 @@
           Ready (<span id="countReady">0</span>)
         </button>
         <button type="button" class="filter-btn" data-filter="blocked">
-          Needs Wash (<span id="countBlocked">0</span>)
+          Wash (<span id="countBlocked">0</span>)
+        </button>
+        <button type="button" class="filter-btn" data-filter="archived">
+          Archive (<span id="countArchived">0</span>)
         </button>
       </div>
     </div>
   </header>
 
   <!-- =========================================================
-       MAIN CONTENT: TOASTS, BULK WASH & BRAND ACCORDIONS
+       MAIN CONTENT
        ========================================================= -->
   <main class="container main-content">
-    <!-- Toast Message Banner -->
-    <div id="toastBanner" class="toast info hidden" role="status">
-      <span id="toastMessage"></span>
-      <button id="closeToastBtn" type="button" aria-label="Dismiss message" style="font-size:18px;font-weight:800;padding:0 4px;">&times;</button>
+    <!-- Wore Today Quick Strip -->
+    <div id="todayStrip" class="today-strip hidden">
+      <span class="today-label">Wore Today:</span>
+      <div id="todayChips" style="display:flex;align-items:center;gap:6px;"></div>
     </div>
 
-    <!-- Bulk Wash Ready Banner -->
-    <div id="bulkWashBar" class="bulk-wash-bar hidden">
-      <span id="bulkWashText" class="bulk-wash-text">2 items ready to wash</span>
-      <button id="washAllReadyBtn" type="button" class="bulk-wash-btn">Wash All Ready</button>
+    <!-- Laundry Day Bulk-Reset Mode Bar -->
+    <div id="laundryBar" class="laundry-bar hidden">
+      <div class="laundry-bar-top">
+        <div>
+          <div class="laundry-title">Laundry Day Mode</div>
+          <div id="laundrySubText" class="laundry-sub">Tap items to select or wash all blocked items</div>
+        </div>
+        <button id="exitLaundryModeBtn" type="button" class="laundry-btn-done">Done</button>
+      </div>
+      <div class="laundry-actions">
+        <button id="washAllBlockedBtn" type="button" class="laundry-btn-blocked">Wash All Blocked (<span id="laundryBlockedNum">0</span>)</button>
+        <button id="washSelectedBtn" type="button" class="laundry-btn-selected" disabled>Wash Selected (<span id="laundrySelectedNum">0</span>)</button>
+      </div>
     </div>
 
     <!-- Brand Accordion Toolbar -->
     <div id="brandToolbar" class="brand-toolbar hidden">
       <span id="brandSummaryLabel" class="brand-summary">0 Brands • 0 Items</span>
-      <button id="toggleAllBrandsBtn" type="button" class="expand-all-btn">Expand All</button>
+      <div class="toolbar-right">
+        <button id="toggleLaundryModeBtn" type="button" class="toolbar-chip-btn">Laundry Day</button>
+        <button id="toggleAllBrandsBtn" type="button" class="toolbar-chip-btn">Expand All</button>
+      </div>
     </div>
 
     <!-- Brand Accordions Container -->
@@ -985,44 +1271,54 @@
     </div>
   </main>
 
-  <!-- Floating Bottom Action Button -->
-  <div class="fab-bar">
-    <div class="fab-inner">
-      <button id="openAddModalBtn" type="button" class="fab-btn">
-        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-        </svg>
-        <span id="fabAddLabel">+ Add Pants</span>
-      </button>
+  <!-- Floating Bottom Dock (Undo Toast + Add Button) -->
+  <div class="bottom-dock">
+    <div class="bottom-dock-inner">
+      <div id="floatingToast" class="floating-toast info hidden" role="status">
+        <span id="floatingToastText"></span>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button id="toastUndoBtn" type="button" class="toast-undo-btn hidden">Undo</button>
+          <button id="closeToastBtn" type="button" aria-label="Dismiss" style="font-size:18px;font-weight:800;padding:0 4px;">&times;</button>
+        </div>
+      </div>
+
+      <div class="fab-row">
+        <button id="openAddModalBtn" type="button" class="fab-btn">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span id="fabAddLabel">+ Add Pants</span>
+        </button>
+      </div>
     </div>
   </div>
 
   <!-- =========================================================
-       MODAL 1: ADD NEW ITEM
+       MODAL 1: ADD / EDIT ITEM MODAL
        ========================================================= -->
-  <div id="addModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+  <div id="itemModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h2 id="addModalTitle" class="modal-title">Add Pants</h2>
-        <button id="closeAddModalBtn" type="button" class="icon-btn" aria-label="Close modal">
+        <h2 id="itemModalTitle" class="modal-title">Add Pants</h2>
+        <button id="closeItemModalBtn" type="button" class="icon-btn" aria-label="Close modal">
           <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <form id="addItemForm">
+      <form id="itemForm">
         <div class="form-row">
           <div class="form-group">
-            <label for="addItemUser" class="form-label">User</label>
-            <select id="addItemUser" class="form-select">
+            <label for="formItemUser" class="form-label">User</label>
+            <select id="formItemUser" class="form-select">
               <option value="elie">Elie</option>
               <option value="joey">Joey</option>
             </select>
           </div>
           <div class="form-group">
-            <label for="addItemCategory" class="form-label">Category</label>
-            <select id="addItemCategory" class="form-select">
+            <label for="formItemCategory" class="form-label">Category</label>
+            <select id="formItemCategory" class="form-select">
               <option value="pants">Pants</option>
               <option value="sweaters">Sweaters</option>
             </select>
@@ -1030,8 +1326,8 @@
         </div>
 
         <div class="form-group">
-          <label for="addBrandSelect" class="form-label">Brand</label>
-          <select id="addBrandSelect" class="form-select">
+          <label for="formBrandSelect" class="form-label">Brand</label>
+          <select id="formBrandSelect" class="form-select">
             <option value="J.Crew">J.Crew</option>
             <option value="Banana Republic">Banana Republic</option>
             <option value="DKNY">DKNY</option>
@@ -1041,13 +1337,13 @@
         </div>
 
         <div id="customBrandGroup" class="form-group hidden">
-          <label for="addCustomBrand" class="form-label">Custom Brand Name</label>
-          <input id="addCustomBrand" type="text" class="form-input" placeholder="e.g., Ralph Lauren, Zara, Uniqlo" />
+          <label for="formCustomBrand" class="form-label">Custom Brand Name</label>
+          <input id="formCustomBrand" type="text" class="form-input" placeholder="e.g., Ralph Lauren, Uniqlo" />
         </div>
 
         <div class="form-group">
-          <label for="addItemName" class="form-label">Item Name / Color</label>
-          <input id="addItemName" type="text" class="form-input" required placeholder="e.g., Navy Crewneck, Olive Chino" />
+          <label for="formItemName" class="form-label">Item Name / Color</label>
+          <input id="formItemName" type="text" class="form-input" required placeholder="e.g., Navy Crewneck, Olive Chino" />
         </div>
 
         <div class="form-group">
@@ -1055,18 +1351,45 @@
           <div id="swatchPicker" class="swatch-picker-row"></div>
         </div>
 
-        <div class="form-group">
-          <label for="addMaxWears" class="form-label">Max Wears Before Wash</label>
-          <input id="addMaxWears" type="number" min="1" max="50" value="10" required class="form-input" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="formMaxWears" class="form-label">Max Wears Before Wash</label>
+            <input id="formMaxWears" type="number" min="1" max="50" value="10" required class="form-input" />
+          </div>
+          <div class="form-group">
+            <label for="formCareTag" class="form-label">Care Tag</label>
+            <select id="formCareTag" class="form-select">
+              <option value="Machine Wash">Machine Wash</option>
+              <option value="Cold / Hang Dry">Cold / Hang Dry</option>
+              <option value="Delicate / Hand Wash">Delicate / Hand Wash</option>
+              <option value="Dry Clean Only">Dry Clean Only</option>
+            </select>
+          </div>
         </div>
 
-        <button type="submit" class="btn-primary-full">Save Item</button>
+        <div class="form-group">
+          <label for="formPhotoInput" class="form-label">Optional Thumbnail Photo</label>
+          <input id="formPhotoInput" type="file" accept="image/*" class="form-input" style="padding:8px 10px;font-size:13px;" />
+          <div id="photoPreviewRow" class="photo-preview-row hidden">
+            <img id="photoPreviewImg" src="" alt="Preview" class="photo-preview-img" />
+            <button id="clearPhotoBtn" type="button" class="laundry-btn-done">Remove Photo</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-row">
+            <input id="formArchivedCheck" type="checkbox" />
+            <span>Seasonal Archive / Storage (hide from active rotation)</span>
+          </label>
+        </div>
+
+        <button id="saveItemSubmitBtn" type="submit" class="btn-primary-full">Save Item</button>
       </form>
     </div>
   </div>
 
   <!-- =========================================================
-       MODAL 2: DELETE CONFIRMATION (SAFE, ZERO confirm())
+       MODAL 2: DELETE CONFIRMATION (ZERO confirm())
        ========================================================= -->
   <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
     <div class="modal-sheet">
@@ -1085,7 +1408,24 @@
   </div>
 
   <!-- =========================================================
-       MODAL 3: GITHUB CLOUD SYNC SETTINGS
+       MODAL 3: CLOSET STATS DRAWER
+       ========================================================= -->
+  <div id="statsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="statsModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="statsModalTitle" class="modal-title">Closet Insights</h2>
+        <button id="closeStatsModalBtn" type="button" class="icon-btn" aria-label="Close modal">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="statsBody"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: GITHUB CLOUD SYNC SETTINGS
        ========================================================= -->
   <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
     <div class="modal-sheet">
@@ -1099,7 +1439,7 @@
       </div>
 
       <p class="helper-text">
-        Save wear counts automatically to <strong>wardrobe-data.json</strong> inside your GitHub repository. Your token is stored privately on this device.
+        Syncs automatically to <strong>wardrobe-data.json</strong> in your GitHub repo and auto-pulls when you reopen the app. Your token stays private on this iPhone.
       </p>
 
       <form id="settingsForm">
@@ -1131,19 +1471,18 @@
   </div>
 
   <!-- =========================================================
-       BULLETPROOF APPLICATION LOGIC
+       APPLICATION LOGIC
        ========================================================= -->
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       'use strict';
 
       /* ---------------------------------------------------------
-         1. CONSTANTS & EXACT PRELOADED INVENTORY
+         1. CONSTANTS & PRELOADED INVENTORY
          --------------------------------------------------------- */
-      const STORAGE_DATA_KEY = 'wardrobe_tracker_data_v3';
-      const LEGACY_V2_KEY = 'wardrobe_tracker_users_v2';
-      const LEGACY_V1_KEY = 'wardrobe_tracker_items_v1';
-      const STORAGE_UI_KEY = 'wardrobe_tracker_ui_v3';
+      const STORAGE_DATA_KEY = 'wardrobe_tracker_data_v4';
+      const STORAGE_DATA_V3 = 'wardrobe_tracker_data_v3';
+      const STORAGE_UI_KEY = 'wardrobe_tracker_ui_v4';
       const STORAGE_GH_KEY = 'wardrobe_tracker_gh_v3';
       const DATA_FILE_PATH = 'wardrobe-data.json';
 
@@ -1165,31 +1504,31 @@
       function createDefaultData() {
         return {
           elie: [
-            { id: 'elie-p-1', category: 'pants', brand: 'J.Crew', name: 'Black', colorHex: '#18181b', wears: 0, maxWears: 10 },
-            { id: 'elie-p-2', category: 'pants', brand: 'J.Crew', name: 'Olive Green', colorHex: '#4d5d33', wears: 0, maxWears: 10 },
-            { id: 'elie-p-3', category: 'pants', brand: 'J.Crew', name: 'Light Blue', colorHex: '#7dd3fc', wears: 0, maxWears: 10 },
-            { id: 'elie-p-4', category: 'pants', brand: 'Banana Republic', name: 'Cream', colorHex: '#f5f0e1', wears: 0, maxWears: 10 },
-            { id: 'elie-p-5', category: 'pants', brand: 'Banana Republic', name: 'Grey', colorHex: '#71717a', wears: 0, maxWears: 10 },
-            { id: 'elie-p-6', category: 'pants', brand: 'Banana Republic', name: 'Baggy Linen Cream', colorHex: '#efe6d0', wears: 0, maxWears: 10 },
-            { id: 'elie-p-7', category: 'pants', brand: 'DKNY', name: 'Blue Navy', colorHex: '#1e3a8a', wears: 0, maxWears: 10 },
-            { id: 'elie-p-8', category: 'pants', brand: 'DKNY', name: 'Jeans', colorHex: '#3b82f6', wears: 0, maxWears: 10 },
-            { id: 'elie-p-9', category: 'pants', brand: 'Abercrombie', name: 'Black', colorHex: '#18181b', wears: 0, maxWears: 10 },
-            { id: 'elie-p-10', category: 'pants', brand: 'Abercrombie', name: 'Brown', colorHex: '#5c3a21', wears: 0, maxWears: 10 }
+            { id: 'elie-p-1', category: 'pants', brand: 'J.Crew', name: 'Black', colorHex: '#18181b', wears: 0, maxWears: 10, totalWashes: 0, lastWornAt: null, careTag: 'Machine Wash', photo: '', archived: false },
+            { id: 'elie-p-2', category: 'pants', brand: 'J.Crew', name: 'Olive Green', colorHex: '#4d5d33', wears: 0, maxWears: 10, totalWashes: 0, lastWornAt: null, careTag: 'Machine Wash', photo: '', archived: false },
+            { id: 'elie-p-3', category: 'pants', brand: 'J.Crew', name: 'Light Blue', colorHex: '#7dd3fc', wears: 0, maxWears: 10, totalWashes: 0, lastWornAt: null, careTag: 'Machine Wash', photo: '', archived: false },
+            { id: 'elie-p-4', category: 'pants', brand: 'Banana Republic', name: 'Cream', colorHex: '#f5f0e1', wears: 0, maxWears: 10, totalWashes: 0, lastWornAt: null, careTag: 'Machine Wash', photo: '', archived: false },
+            { id: 'elie-p-5', category: 'pants', brand: 'Banana Republic', name: 'Grey', colorHex: '#71717a', wears: 0, maxWears: 10, totalWashes: 0, lastWornAt: null, careTag: 'Machine Wash', photo: '', archived: false },
+            { id: 'elie-p-6', category: 'pants', brand: 'Banana Republic', name: 'Baggy Linen Cream', colorHex: '#efe6d0', wears: 0, maxWears: 10, totalWashes: 0, lastWornAt: null, careTag: 'Cold / Hang Dry', photo: '', archived: false },
+            { id: 'elie-p-7', category: 'pants', brand: 'DKNY', name: 'Blue Navy', colorHex: '#1e3a8a', wears: 0, maxWears: 10, totalWashes: 0, lastWornAt: null, careTag: 'Machine Wash', photo: '', archived: false },
+            { id: 'elie-p-8', category: 'pants', brand: 'DKNY', name: 'Jeans', colorHex: '#3b82f6', wears: 0, maxWears: 10, totalWashes: 0, lastWornAt: null, careTag: 'Cold / Hang Dry', photo: '', archived: false },
+            { id: 'elie-p-9', category: 'pants', brand: 'Abercrombie', name: 'Black', colorHex: '#18181b', wears: 0, maxWears: 10, totalWashes: 0, lastWornAt: null, careTag: 'Machine Wash', photo: '', archived: false },
+            { id: 'elie-p-10', category: 'pants', brand: 'Abercrombie', name: 'Brown', colorHex: '#5c3a21', wears: 0, maxWears: 10, totalWashes: 0, lastWears: 0, lastWornAt: null, careTag: 'Machine Wash', photo: '', archived: false }
           ],
           joey: [
-            { id: 'joey-p-1', category: 'pants', brand: 'J.Crew', name: 'Black', colorHex: '#18181b', wears: 0, maxWears: 10 },
-            { id: 'joey-p-2', category: 'pants', brand: 'J.Crew', name: 'Khaki', colorHex: '#c3b091', wears: 0, maxWears: 10 },
-            { id: 'joey-p-3', category: 'pants', brand: 'J.Crew', name: 'Blue Navy', colorHex: '#1e3a8a', wears: 0, maxWears: 10 },
-            { id: 'joey-p-4', category: 'pants', brand: 'J.Crew', name: 'Grey', colorHex: '#71717a', wears: 0, maxWears: 10 },
-            { id: 'joey-p-5', category: 'pants', brand: 'J.Crew', name: 'Stone', colorHex: '#d6d3cd', wears: 0, maxWears: 10 },
-            { id: 'joey-p-6', category: 'pants', brand: 'DKNY', name: 'Brown', colorHex: '#5c3a21', wears: 0, maxWears: 10 },
-            { id: 'joey-p-7', category: 'pants', brand: 'DKNY', name: 'Blue Jeans', colorHex: '#3b82f6', wears: 0, maxWears: 10 }
+            { id: 'joey-p-1', category: 'pants', brand: 'J.Crew', name: 'Black', colorHex: '#18181b', wears: 0, maxWears: 10, totalWashes: 0, lastWornAt: null, careTag: 'Machine Wash', photo: '', archived: false },
+            { id: 'joey-p-2', category: 'pants', brand: 'J.Crew', name: 'Khaki', colorHex: '#c3b091', wears: 0, maxWears: 10, totalWashes: 0, lastWornAt: null, careTag: 'Machine Wash', photo: '', archived: false },
+            { id: 'joey-p-3', category: 'pants', brand: 'J.Crew', name: 'Blue Navy', colorHex: '#1e3a8a', wears: 0, maxWears: 10, totalWashes: 0, lastWornAt: null, careTag: 'Machine Wash', photo: '', archived: false },
+            { id: 'joey-p-4', category: 'pants', brand: 'J.Crew', name: 'Grey', colorHex: '#71717a', wears: 0, maxWears: 10, totalWashes: 0, lastWornAt: null, careTag: 'Machine Wash', photo: '', archived: false },
+            { id: 'joey-p-5', category: 'pants', brand: 'J.Crew', name: 'Stone', colorHex: '#d6d3cd', wears: 0, maxWears: 10, totalWashes: 0, lastWornAt: null, careTag: 'Machine Wash', photo: '', archived: false },
+            { id: 'joey-p-6', category: 'pants', brand: 'DKNY', name: 'Brown', colorHex: '#5c3a21', wears: 0, maxWears: 10, totalWashes: 0, lastWornAt: null, careTag: 'Machine Wash', photo: '', archived: false },
+            { id: 'joey-p-7', category: 'pants', brand: 'DKNY', name: 'Blue Jeans', colorHex: '#3b82f6', wears: 0, maxWears: 10, totalWashes: 0, lastWornAt: null, careTag: 'Cold / Hang Dry', photo: '', archived: false }
           ]
         };
       }
 
       /* ---------------------------------------------------------
-         2. STATE VARIABLES
+         2. APPLICATION STATE
          --------------------------------------------------------- */
       let data = createDefaultData();
       let uiState = {
@@ -1206,14 +1545,21 @@
         branch: 'main',
         token: ''
       };
+
+      let laundryMode = false;
+      let selectedLaundryIds = new Set();
+      let editingItemId = null;
       let selectedSwatchHex = SWATCH_PALETTE[0].hex;
+      let pendingPhotoDataUrl = '';
       let pendingDeleteId = null;
+      let lastUndoSnapshot = null;
+      let toastTimer = null;
       let isSyncing = false;
       let queuedPush = false;
-      let toastTimer = null;
+      let lastPullTimestamp = 0;
 
       /* ---------------------------------------------------------
-         3. COLOR & BRAND NORMALIZATION HELPERS
+         3. NORMALIZATION, DATES & HELPERS
          --------------------------------------------------------- */
       function normalizeBrand(raw) {
         const clean = String(raw || '').trim();
@@ -1241,6 +1587,13 @@
         return '#6366f1';
       }
 
+      function defaultCareTag(category, nameStr) {
+        const lowerName = String(nameStr || '').toLowerCase();
+        if (lowerName.includes('linen')) return 'Cold / Hang Dry';
+        if (category === 'sweaters') return 'Cold / Hang Dry';
+        return 'Machine Wash';
+      }
+
       function escapeHtml(str) {
         return String(str || '')
           .replace(/&/g, '&amp;')
@@ -1248,6 +1601,35 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#039;');
+      }
+
+      function daysSince(isoStr) {
+        if (!isoStr) return null;
+        const ts = Date.parse(isoStr);
+        if (Number.isNaN(ts)) return null;
+        return Math.max(0, Math.floor((Date.now() - ts) / 86400000));
+      }
+
+      function formatLastWorn(isoStr) {
+        const days = daysSince(isoStr);
+        if (days === null) return 'Never worn';
+        if (days === 0) return 'Worn today';
+        if (days === 1) return 'Worn yesterday';
+        if (days < 14) return `Worn ${days}d ago`;
+        const d = new Date(isoStr);
+        return `Last worn ${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+      }
+
+      function isSameLocalDay(isoStr) {
+        if (!isoStr) return false;
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return false;
+        const now = new Date();
+        return (
+          d.getFullYear() === now.getFullYear() &&
+          d.getMonth() === now.getMonth() &&
+          d.getDate() === now.getDate()
+        );
       }
 
       function getBrandLogoMarkup(brandName) {
@@ -1315,7 +1697,7 @@
       }
 
       /* ---------------------------------------------------------
-         4. SAFE SCHEMA MIGRATION (PRESERVES OLD WEAR COUNTS)
+         4. BACKWARD-COMPATIBLE SCHEMA MIGRATION
          --------------------------------------------------------- */
       function migrateWardrobeSchema(raw) {
         let changed = false;
@@ -1340,6 +1722,11 @@
           const maxWears = Math.max(1, parseInt(rec.maxWears, 10) || (category === 'sweaters' ? 5 : 10));
           const wears = Math.min(Math.max(0, parseInt(rec.wears, 10) || 0), maxWears);
           const colorHex = rec.colorHex || inferColorHex(name);
+          const totalWashes = Math.max(0, parseInt(rec.totalWashes, 10) || 0);
+          const lastWornAt = rec.lastWornAt || null;
+          const careTag = rec.careTag || defaultCareTag(category, name);
+          const photo = typeof rec.photo === 'string' ? rec.photo : '';
+          const archived = Boolean(rec.archived);
 
           return {
             id: rec.id || `${userPrefix}-${category}-${idx}-${Date.now()}`,
@@ -1348,11 +1735,15 @@
             name,
             colorHex,
             wears,
-            maxWears
+            maxWears,
+            totalWashes,
+            lastWornAt,
+            careTag,
+            photo,
+            archived
           };
         };
 
-        // Deduplicate Elie's legacy Baggy Linen White + Baggy Linen Cream into ONE Baggy Linen Cream
         const deduplicateElieLinen = (list) => {
           const whiteIndex = list.findIndex(
             (i) =>
@@ -1372,6 +1763,7 @@
 
           if (creamItem) {
             creamItem.wears = Math.max(creamItem.wears, whiteItem.wears);
+            creamItem.totalWashes = Math.max(creamItem.totalWashes, whiteItem.totalWashes);
             list.splice(whiteIndex, 1);
           } else {
             whiteItem.name = 'Baggy Linen Cream';
@@ -1400,10 +1792,6 @@
             ? raw.joey.map((r, idx) => normalizeRecord(r, idx, 'joey'))
             : defaults.joey;
 
-          if (!Array.isArray(raw.elie) || !Array.isArray(raw.joey)) {
-            changed = true;
-          }
-
           return {
             migrated: changed,
             wardrobes: { elie: elieItems, joey: joeyItems }
@@ -1417,14 +1805,14 @@
       }
 
       /* ---------------------------------------------------------
-         5. LOCAL STORAGE PERSISTENCE (WITH TRY/CATCH GUARDS)
+         5. LOCAL STORAGE & PER-DEVICE USER MEMORY
          --------------------------------------------------------- */
       function saveAllLocal() {
         try {
           localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(data));
           localStorage.setItem(STORAGE_UI_KEY, JSON.stringify(uiState));
         } catch (err) {
-          console.warn('Could not save to localStorage:', err);
+          console.warn('localStorage save error:', err);
         }
       }
 
@@ -1432,11 +1820,10 @@
         try {
           const savedGh = localStorage.getItem(STORAGE_GH_KEY);
           if (savedGh) {
-            const parsedGh = JSON.parse(savedGh);
-            ghConfig = { ...ghConfig, ...parsedGh };
+            ghConfig = { ...ghConfig, ...JSON.parse(savedGh) };
           }
         } catch (err) {
-          console.warn('Failed reading GitHub config:', err);
+          console.warn('GitHub config load error:', err);
         }
 
         try {
@@ -1445,41 +1832,33 @@
             const parsedUi = JSON.parse(savedUi);
             if (parsedUi.user === 'elie' || parsedUi.user === 'joey') uiState.user = parsedUi.user;
             if (parsedUi.category === 'pants' || parsedUi.category === 'sweaters') uiState.category = parsedUi.category;
-            if (['all', 'ready', 'blocked'].includes(parsedUi.filter)) uiState.filter = parsedUi.filter;
+            if (['all', 'ready', 'blocked', 'archived'].includes(parsedUi.filter)) uiState.filter = parsedUi.filter;
             if (parsedUi.expandedBrands && typeof parsedUi.expandedBrands === 'object') {
               uiState.expandedBrands = parsedUi.expandedBrands;
             }
           }
         } catch (err) {
-          console.warn('Failed reading UI state:', err);
+          console.warn('UI state load error:', err);
         }
 
         try {
-          const rawV3 = localStorage.getItem(STORAGE_DATA_KEY);
-          if (rawV3) {
-            const res = migrateWardrobeSchema(JSON.parse(rawV3));
+          const rawV4 = localStorage.getItem(STORAGE_DATA_KEY);
+          if (rawV4) {
+            const res = migrateWardrobeSchema(JSON.parse(rawV4));
             data = res.wardrobes;
             if (res.migrated) saveAllLocal();
             return;
           }
 
-          const rawV2 = localStorage.getItem(LEGACY_V2_KEY);
-          if (rawV2) {
-            const res = migrateWardrobeSchema(JSON.parse(rawV2));
-            data = res.wardrobes;
-            saveAllLocal();
-            return;
-          }
-
-          const rawV1 = localStorage.getItem(LEGACY_V1_KEY);
-          if (rawV1) {
-            const res = migrateWardrobeSchema(JSON.parse(rawV1));
+          const rawV3 = localStorage.getItem(STORAGE_DATA_V3);
+          if (rawV3) {
+            const res = migrateWardrobeSchema(JSON.parse(rawV3));
             data = res.wardrobes;
             saveAllLocal();
             return;
           }
         } catch (err) {
-          console.warn('Failed reading wardrobe data, falling back to defaults:', err);
+          console.warn('Wardrobe data load error:', err);
         }
 
         data = createDefaultData();
@@ -1487,24 +1866,41 @@
       }
 
       /* ---------------------------------------------------------
-         6. UI NOTIFICATIONS & SYNC STATUS
+         6. TOASTS WITH 6-SECOND UNDO SUPPORT
          --------------------------------------------------------- */
-      const toastBanner = document.getElementById('toastBanner');
-      const toastMessage = document.getElementById('toastMessage');
+      const floatingToast = document.getElementById('floatingToast');
+      const floatingToastText = document.getElementById('floatingToastText');
+      const toastUndoBtn = document.getElementById('toastUndoBtn');
 
-      function showToast(msg, type = 'info') {
-        toastMessage.textContent = msg;
-        toastBanner.className = `toast ${type}`;
+      function showToast(msg, type = 'info', canUndo = false) {
+        floatingToastText.textContent = msg;
+        floatingToast.className = `floating-toast ${type}`;
+        toastUndoBtn.classList.toggle('hidden', !canUndo || !lastUndoSnapshot);
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
-          toastBanner.classList.add('hidden');
-        }, 4000);
+          floatingToast.classList.add('hidden');
+          lastUndoSnapshot = null;
+        }, 6000);
       }
 
       document.getElementById('closeToastBtn').addEventListener('click', () => {
-        toastBanner.classList.add('hidden');
+        floatingToast.classList.add('hidden');
+        lastUndoSnapshot = null;
       });
 
+      toastUndoBtn.addEventListener('click', () => {
+        if (!lastUndoSnapshot) return;
+        data = JSON.parse(JSON.stringify(lastUndoSnapshot));
+        lastUndoSnapshot = null;
+        floatingToast.classList.add('hidden');
+        render();
+        pushToGitHub(true);
+        showToast('Action undone', 'info', false);
+      });
+
+      /* ---------------------------------------------------------
+         7. GITHUB SYNC + AUTO-PULL ON VISIBILITYCHANGE
+         --------------------------------------------------------- */
       const syncDot = document.getElementById('syncDot');
       const syncText = document.getElementById('syncText');
       const syncNowIcon = document.getElementById('syncNowIcon');
@@ -1521,9 +1917,6 @@
         return Boolean(ghConfig.owner && ghConfig.repo && ghConfig.token);
       }
 
-      /* ---------------------------------------------------------
-         7. GITHUB API SYNC (UTF-8 SAFE BASE64)
-         --------------------------------------------------------- */
       function toBase64Utf8(str) {
         const bytes = new TextEncoder().encode(str);
         let binary = '';
@@ -1551,7 +1944,7 @@
 
       async function pullFromGitHub(silent = false) {
         if (!hasGitHubConfig()) {
-          setSyncIndicator('local', 'Local Only (Tap to connect GitHub)');
+          setSyncIndicator('local', 'Local Only (Tap for GitHub)');
           return;
         }
 
@@ -1584,6 +1977,7 @@
           const migrated = migrateWardrobeSchema(parsed);
 
           data = migrated.wardrobes;
+          lastPullTimestamp = Date.now();
           saveAllLocal();
           render();
 
@@ -1595,9 +1989,9 @@
             if (!silent) showToast('Synced latest counts from GitHub', 'success');
           }
         } catch (err) {
-          console.error('GitHub Pull Failed:', err);
+          console.error('GitHub pull error:', err);
           setSyncIndicator('error', `Sync Error: ${err.message}`);
-          if (!silent) showToast(`GitHub sync error: ${err.message}`, 'error');
+          if (!silent) showToast(`Sync error: ${err.message}`, 'error');
         } finally {
           syncNowIcon.classList.remove('spin');
         }
@@ -1607,7 +2001,7 @@
         saveAllLocal();
 
         if (!hasGitHubConfig()) {
-          setSyncIndicator('local', 'Local Only (Tap to connect GitHub)');
+          setSyncIndicator('local', 'Local Only (Tap for GitHub)');
           return;
         }
 
@@ -1637,7 +2031,7 @@
           }
 
           const body = {
-            message: `Update wardrobe wears (${new Date().toISOString().slice(0, 10)})`,
+            message: `Update wardrobe (${new Date().toISOString().slice(0, 10)})`,
             content: toBase64Utf8(JSON.stringify(data, null, 2)),
             branch
           };
@@ -1658,12 +2052,13 @@
             throw new Error(errJson.message || `HTTP ${putRes.status}`);
           }
 
+          lastPullTimestamp = Date.now();
           setSyncIndicator('synced', 'Synced');
           if (!silent) showToast('Saved to GitHub!', 'success');
         } catch (err) {
-          console.error('GitHub Push Failed:', err);
+          console.error('GitHub push error:', err);
           setSyncIndicator('error', `Save Error: ${err.message}`);
-          showToast(`Saved locally, GitHub failed: ${err.message}`, 'error');
+          showToast(`Saved locally; GitHub failed: ${err.message}`, 'error');
         } finally {
           isSyncing = false;
           if (queuedPush) {
@@ -1673,15 +2068,29 @@
         }
       }
 
+      // Auto-pull when iPhone Safari / PWA resumes
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && hasGitHubConfig()) {
+          if (Date.now() - lastPullTimestamp > 15000) {
+            pullFromGitHub(true);
+          }
+        }
+      });
+
       /* ---------------------------------------------------------
          8. RENDER ENGINE
          --------------------------------------------------------- */
+      const todayStripEl = document.getElementById('todayStrip');
+      const todayChipsEl = document.getElementById('todayChips');
+      const laundryBarEl = document.getElementById('laundryBar');
+      const laundryBlockedNumEl = document.getElementById('laundryBlockedNum');
+      const laundrySelectedNumEl = document.getElementById('laundrySelectedNum');
+      const washSelectedBtnEl = document.getElementById('washSelectedBtn');
+      const toggleLaundryModeBtnEl = document.getElementById('toggleLaundryModeBtn');
       const wardrobeListEl = document.getElementById('wardrobeList');
       const brandToolbarEl = document.getElementById('brandToolbar');
       const brandSummaryLabelEl = document.getElementById('brandSummaryLabel');
       const toggleAllBrandsBtnEl = document.getElementById('toggleAllBrandsBtn');
-      const bulkWashBarEl = document.getElementById('bulkWashBar');
-      const bulkWashTextEl = document.getElementById('bulkWashText');
       const emptyStateEl = document.getElementById('emptyState');
       const emptyTitleEl = document.getElementById('emptyTitle');
       const emptyDescEl = document.getElementById('emptyDesc');
@@ -1693,10 +2102,26 @@
         return `${user}:${category}:${normalizeBrand(brandName).toLowerCase()}`;
       }
 
+      function renderTodayStrip(userItems) {
+        const wornToday = userItems.filter((i) => !i.archived && isSameLocalDay(i.lastWornAt));
+        if (wornToday.length === 0) {
+          todayStripEl.classList.add('hidden');
+          return;
+        }
+        todayStripEl.classList.remove('hidden');
+        todayChipsEl.innerHTML = wornToday.map((item) => `
+          <span class="today-chip">
+            <span class="today-chip-dot" style="background:${escapeHtml(item.colorHex || inferColorHex(item.name))};"></span>
+            <span>${escapeHtml(item.brand)} ${escapeHtml(item.name)}</span>
+          </span>
+        `).join('');
+      }
+
       function render() {
-        // 1. Update User Tabs & Badges
-        const elieBlocked = (data.elie || []).filter((i) => i.wears >= i.maxWears).length;
-        const joeyBlocked = (data.joey || []).filter((i) => i.wears >= i.maxWears).length;
+        const elieAll = data.elie || [];
+        const joeyAll = data.joey || [];
+        const elieBlocked = elieAll.filter((i) => !i.archived && i.wears >= i.maxWears).length;
+        const joeyBlocked = joeyAll.filter((i) => !i.archived && i.wears >= i.maxWears).length;
 
         const badgeElie = document.getElementById('badgeUserElie');
         const badgeJoey = document.getElementById('badgeUserJoey');
@@ -1709,10 +2134,13 @@
           btn.classList.toggle('active-user', btn.dataset.user === uiState.user);
         });
 
-        // 2. Update Category Tabs & Badges
         const userItems = data[uiState.user] || [];
-        const pantsBlocked = userItems.filter((i) => i.category === 'pants' && i.wears >= i.maxWears).length;
-        const sweatersBlocked = userItems.filter((i) => i.category === 'sweaters' && i.wears >= i.maxWears).length;
+        renderTodayStrip(userItems);
+
+        const activePants = userItems.filter((i) => i.category === 'pants' && !i.archived);
+        const activeSweaters = userItems.filter((i) => i.category === 'sweaters' && !i.archived);
+        const pantsBlocked = activePants.filter((i) => i.wears >= i.maxWears).length;
+        const sweatersBlocked = activeSweaters.filter((i) => i.wears >= i.maxWears).length;
 
         const badgePants = document.getElementById('badgeCatPants');
         const badgeSweaters = document.getElementById('badgeCatSweaters');
@@ -1725,56 +2153,67 @@
           btn.classList.toggle('active-cat', btn.dataset.category === uiState.category);
         });
 
-        // 3. Update FAB Label & Filter Counts
         const catSingular = uiState.category === 'sweaters' ? 'Sweater' : 'Pants';
         const catPlural = uiState.category === 'sweaters' ? 'Sweaters' : 'Pants';
         const userDisplay = uiState.user === 'joey' ? 'Joey' : 'Elie';
-
         fabAddLabelEl.textContent = `+ Add ${catSingular}`;
 
-        const catItems = userItems.filter((i) => i.category === uiState.category);
-        const totalCount = catItems.length;
-        const blockedCount = catItems.filter((i) => i.wears >= i.maxWears).length;
-        const readyCount = totalCount - blockedCount;
+        const catAll = userItems.filter((i) => i.category === uiState.category);
+        const archivedItems = catAll.filter((i) => Boolean(i.archived));
+        const activeCatItems = catAll.filter((i) => !i.archived);
+        const blockedItems = activeCatItems.filter((i) => i.wears >= i.maxWears);
+        const readyItems = activeCatItems.filter((i) => i.wears < i.maxWears);
 
-        document.getElementById('countAll').textContent = totalCount;
-        document.getElementById('countReady').textContent = readyCount;
-        document.getElementById('countBlocked').textContent = blockedCount;
+        document.getElementById('countAll').textContent = activeCatItems.length;
+        document.getElementById('countReady').textContent = readyItems.length;
+        document.getElementById('countBlocked').textContent = blockedItems.length;
+        document.getElementById('countArchived').textContent = archivedItems.length;
 
         document.querySelectorAll('[data-filter]').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.filter === uiState.filter);
         });
 
-        // 4. Bulk Wash Bar
-        if (blockedCount >= 2) {
-          bulkWashTextEl.textContent = `${blockedCount} ${catPlural.toLowerCase()} need washing for ${userDisplay}`;
-          bulkWashBarEl.classList.remove('hidden');
+        // Laundry Day Mode Bar
+        if (laundryMode) {
+          laundryBarEl.classList.remove('hidden');
+          laundryBlockedNumEl.textContent = blockedItems.length;
+          laundrySelectedNumEl.textContent = selectedLaundryIds.size;
+          washSelectedBtnEl.disabled = selectedLaundryIds.size === 0;
+          toggleLaundryModeBtnEl.classList.add('active-mode');
+          toggleLaundryModeBtnEl.textContent = 'Laundry Active';
         } else {
-          bulkWashBarEl.classList.add('hidden');
+          laundryBarEl.classList.add('hidden');
+          toggleLaundryModeBtnEl.classList.remove('active-mode');
+          toggleLaundryModeBtnEl.textContent = 'Laundry Day';
         }
 
-        // 5. Filter Items
-        const filteredItems = catItems.filter((item) => {
-          const isBlocked = item.wears >= item.maxWears;
-          if (uiState.filter === 'ready') return !isBlocked;
-          if (uiState.filter === 'blocked') return isBlocked;
-          return true;
-        });
+        // Filter Items
+        const visibleItems = uiState.filter === 'archived'
+          ? archivedItems
+          : uiState.filter === 'ready'
+            ? readyItems
+            : uiState.filter === 'blocked'
+              ? blockedItems
+              : activeCatItems;
 
         wardrobeListEl.innerHTML = '';
 
-        if (filteredItems.length === 0) {
+        if (visibleItems.length === 0) {
           brandToolbarEl.classList.add('hidden');
           emptyStateEl.classList.remove('hidden');
 
-          if (totalCount === 0) {
+          if (uiState.filter === 'archived') {
+            emptyTitleEl.textContent = `No archived ${catPlural.toLowerCase()}`;
+            emptyDescEl.textContent = `Archive seasonal ${catPlural.toLowerCase()} from their edit menu to store them here.`;
+            emptyAddBtnEl.classList.add('hidden');
+          } else if (activeCatItems.length === 0) {
             emptyTitleEl.textContent = `No ${catPlural.toLowerCase()} yet for ${userDisplay}`;
             emptyDescEl.textContent = `Tap "+ Add ${catSingular}" to add ${userDisplay}'s ${catPlural.toLowerCase()} (defaults to ${uiState.category === 'sweaters' ? 5 : 10} wears before wash).`;
             emptyAddTextEl.textContent = `+ Add ${catSingular}`;
             emptyAddBtnEl.classList.remove('hidden');
           } else {
-            emptyTitleEl.textContent = `No ${catPlural.toLowerCase()} match this filter`;
-            emptyDescEl.textContent = 'Switch filter tabs above to view all items.';
+            emptyTitleEl.textContent = `No ${catPlural.toLowerCase()} in this view`;
+            emptyDescEl.textContent = 'Switch filter tabs above to see more items.';
             emptyAddBtnEl.classList.add('hidden');
           }
           return;
@@ -1782,9 +2221,9 @@
 
         emptyStateEl.classList.add('hidden');
 
-        // 6. Group Filtered Items by Brand
+        // Group by Brand
         const brandMap = new Map();
-        filteredItems.forEach((item) => {
+        visibleItems.forEach((item) => {
           const bName = normalizeBrand(item.brand);
           const key = bName.toLowerCase();
           if (!brandMap.has(key)) {
@@ -1798,19 +2237,17 @@
         });
 
         const groups = Array.from(brandMap.values());
-
-        // Toolbar Expand/Collapse All
         brandToolbarEl.classList.remove('hidden');
-        brandSummaryLabelEl.textContent = `${groups.length} Brand${groups.length === 1 ? '' : 's'} • ${filteredItems.length} Item${filteredItems.length === 1 ? '' : 's'}`;
+        brandSummaryLabelEl.textContent = `${groups.length} Brand${groups.length === 1 ? '' : 's'} • ${visibleItems.length} Item${visibleItems.length === 1 ? '' : 's'}`;
+
         const anyOpen = groups.some((g) => Boolean(uiState.expandedBrands[g.accordionKey]));
         toggleAllBrandsBtnEl.textContent = anyOpen ? 'Collapse All' : 'Expand All';
         toggleAllBrandsBtnEl.dataset.mode = anyOpen ? 'collapse' : 'expand';
 
-        // 7. Render Brand Accordions & Cards
         groups.forEach((group) => {
           const isOpen = Boolean(uiState.expandedBrands[group.accordionKey]);
-          const washNeededCount = group.items.filter((i) => i.wears >= i.maxWears).length;
-          const lowCount = group.items.filter((i) => i.wears < i.maxWears && i.maxWears - i.wears <= 2).length;
+          const washNeededCount = group.items.filter((i) => !i.archived && i.wears >= i.maxWears).length;
+          const lowCount = group.items.filter((i) => !i.archived && i.wears < i.maxWears && i.maxWears - i.wears <= 2).length;
 
           let pillHtml = '';
           if (washNeededCount > 0) {
@@ -1825,17 +2262,22 @@
           const itemsHtml = group.items.map((item) => {
             const max = item.maxWears || 10;
             const wears = Math.min(Math.max(0, item.wears), max);
-            const isBlocked = wears >= max;
+            const isBlocked = !item.archived && wears >= max;
             const remaining = max - wears;
-            const isWarning = !isBlocked && remaining <= 2;
+            const isWarning = !item.archived && !isBlocked && remaining <= 2;
             const pct = Math.round((wears / max) * 100);
             const swatch = item.colorHex || inferColorHex(item.name);
+            const idleDays = daysSince(item.lastWornAt);
+            const isStaleUnwashed = !item.archived && wears > 0 && !isBlocked && idleDays !== null && idleDays >= 14;
+            const isChecked = selectedLaundryIds.has(item.id);
 
             let cardStateClass = '';
             let badgeHtml = `<span class="item-badge ready">Ready</span>`;
             let fillColor = '#10b981';
 
-            if (isBlocked) {
+            if (item.archived) {
+              badgeHtml = `<span class="meta-tag archived">Archived</span>`;
+            } else if (isBlocked) {
               cardStateClass = 'blocked';
               badgeHtml = `<span class="item-badge needs-wash">NEEDS WASH</span>`;
               fillColor = '#f43f5e';
@@ -1845,42 +2287,75 @@
               fillColor = '#f59e0b';
             }
 
-            const actionsHtml = isBlocked
+            if (laundryMode && isChecked) {
+              cardStateClass += ' selected-wash';
+            }
+
+            const checkboxHtml = laundryMode
               ? `
-                <button type="button" disabled class="action-btn btn-locked">
-                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
-                  <span>Blocked</span>
-                </button>
-                <button type="button" class="action-btn btn-wash-primary" data-action="wash" data-id="${escapeHtml(item.id)}">
-                  <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                  </svg>
-                  <span>Wash &amp; Reset</span>
+                <button type="button" class="laundry-check ${isChecked ? 'checked' : ''}" data-action="toggle-laundry" data-id="${escapeHtml(item.id)}" aria-label="Select ${escapeHtml(item.name)} for wash">
+                  ${isChecked ? '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
                 </button>
               `
-              : `
-                <button type="button" class="action-btn btn-wear" data-action="wear" data-id="${escapeHtml(item.id)}">+1 Wear</button>
-                <button type="button" class="action-btn btn-undo" data-action="undo" data-id="${escapeHtml(item.id)}" ${wears === 0 ? 'disabled' : ''}>-1</button>
-                <button type="button" class="action-btn btn-wash" data-action="wash" data-id="${escapeHtml(item.id)}" ${wears === 0 ? 'disabled' : ''}>Wash</button>
-              `;
+              : '';
+
+            const mediaHtml = item.photo
+              ? `<img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.name)}" class="item-thumb" />`
+              : `<span class="color-swatch" style="background-color:${escapeHtml(swatch)};"></span>`;
+
+            const actionsHtml = item.archived
+              ? `
+                <button type="button" class="action-btn btn-wear" data-action="unarchive" data-id="${escapeHtml(item.id)}">Restore to Active</button>
+              `
+              : isBlocked
+                ? `
+                  <button type="button" disabled class="action-btn btn-locked">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                    <span>Blocked</span>
+                  </button>
+                  <button type="button" class="action-btn btn-wash-primary" data-action="wash" data-id="${escapeHtml(item.id)}">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span>Wash &amp; Reset</span>
+                  </button>
+                `
+                : `
+                  <button type="button" class="action-btn btn-wear" data-action="wear" data-id="${escapeHtml(item.id)}">+1 Wear</button>
+                  <button type="button" class="action-btn btn-undo" data-action="undo" data-id="${escapeHtml(item.id)}" ${wears === 0 ? 'disabled' : ''}>-1</button>
+                  <button type="button" class="action-btn btn-wash" data-action="wash" data-id="${escapeHtml(item.id)}" ${wears === 0 ? 'disabled' : ''}>Wash</button>
+                `;
 
             return `
               <div class="item-card ${cardStateClass}">
                 <div class="item-top">
                   <div class="item-title-wrap">
-                    <span class="color-swatch" style="background-color:${escapeHtml(swatch)};"></span>
+                    ${checkboxHtml}
+                    ${mediaHtml}
                     <span class="item-name">${escapeHtml(item.name)}</span>
                   </div>
                   <div class="item-top-right">
                     ${badgeHtml}
-                    <button type="button" class="delete-icon-btn" data-action="delete" data-id="${escapeHtml(item.id)}" aria-label="Delete ${escapeHtml(item.name)}">
-                      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <button type="button" class="small-icon-btn" data-action="edit" data-id="${escapeHtml(item.id)}" aria-label="Edit ${escapeHtml(item.name)}">
+                      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                      </svg>
+                    </button>
+                    <button type="button" class="small-icon-btn danger" data-action="delete" data-id="${escapeHtml(item.id)}" aria-label="Delete ${escapeHtml(item.name)}">
+                      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                       </svg>
                     </button>
                   </div>
+                </div>
+
+                <div class="item-meta">
+                  <span class="meta-tag">${escapeHtml(item.careTag || 'Machine Wash')}</span>
+                  <span class="meta-tag">Washed ${item.totalWashes || 0}x</span>
+                  <span class="meta-tag">${escapeHtml(formatLastWorn(item.lastWornAt))}</span>
+                  ${isStaleUnwashed ? `<span class="meta-tag stale">${idleDays}d unwashed</span>` : ''}
                 </div>
 
                 <div class="progress-section">
@@ -1928,33 +2403,36 @@
       }
 
       /* ---------------------------------------------------------
-         9. EVENT LISTENERS (TABS, ACCORDIONS, CARDS & MODALS)
+         9. INTERACTIONS, LAUNDRY BULK MODE & UNDO SNAPSHOTS
          --------------------------------------------------------- */
-      // User Switcher
+      function captureUndoSnapshot() {
+        lastUndoSnapshot = JSON.parse(JSON.stringify(data));
+      }
+
       document.querySelectorAll('[data-user]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const nextUser = btn.dataset.user;
           if (nextUser === 'elie' || nextUser === 'joey') {
             uiState.user = nextUser;
+            selectedLaundryIds.clear();
             saveAllLocal();
             render();
           }
         });
       });
 
-      // Category Switcher
       document.querySelectorAll('[data-category]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const nextCat = btn.dataset.category;
           if (nextCat === 'pants' || nextCat === 'sweaters') {
             uiState.category = nextCat;
+            selectedLaundryIds.clear();
             saveAllLocal();
             render();
           }
         });
       });
 
-      // Filter Switcher
       document.querySelectorAll('[data-filter]').forEach((btn) => {
         btn.addEventListener('click', () => {
           uiState.filter = btn.dataset.filter;
@@ -1963,7 +2441,6 @@
         });
       });
 
-      // Expand All / Collapse All
       toggleAllBrandsBtnEl.addEventListener('click', () => {
         const expand = toggleAllBrandsBtnEl.dataset.mode === 'expand';
         const items = (data[uiState.user] || []).filter((i) => i.category === uiState.category);
@@ -1974,30 +2451,57 @@
         render();
       });
 
-      // Bulk Wash All Ready
-      document.getElementById('washAllReadyBtn').addEventListener('click', () => {
-        const items = data[uiState.user] || [];
+      toggleLaundryModeBtnEl.addEventListener('click', () => {
+        laundryMode = !laundryMode;
+        if (!laundryMode) selectedLaundryIds.clear();
+        render();
+      });
+
+      document.getElementById('exitLaundryModeBtn').addEventListener('click', () => {
+        laundryMode = false;
+        selectedLaundryIds.clear();
+        render();
+      });
+
+      document.getElementById('washAllBlockedBtn').addEventListener('click', () => {
+        const list = data[uiState.user] || [];
+        const targets = list.filter((i) => i.category === uiState.category && !i.archived && i.wears >= i.maxWears);
+        if (targets.length === 0) return;
+
+        captureUndoSnapshot();
+        targets.forEach((item) => {
+          item.wears = 0;
+          item.totalWashes = (item.totalWashes || 0) + 1;
+          selectedLaundryIds.delete(item.id);
+        });
+        render();
+        pushToGitHub(true);
+        showToast(`Washed ${targets.length} blocked item${targets.length === 1 ? '' : 's'}`, 'success', true);
+      });
+
+      washSelectedBtnEl.addEventListener('click', () => {
+        if (selectedLaundryIds.size === 0) return;
+        const list = data[uiState.user] || [];
         let count = 0;
-        items.forEach((item) => {
-          if (item.category === uiState.category && item.wears >= item.maxWears) {
+        captureUndoSnapshot();
+        list.forEach((item) => {
+          if (selectedLaundryIds.has(item.id) && item.wears > 0) {
             item.wears = 0;
+            item.totalWashes = (item.totalWashes || 0) + 1;
             count += 1;
           }
         });
-        if (count > 0) {
-          render();
-          pushToGitHub(true);
-          showToast(`Washed & reset ${count} item${count === 1 ? '' : 's'}!`, 'success');
-        }
+        selectedLaundryIds.clear();
+        render();
+        pushToGitHub(true);
+        showToast(`Washed ${count} selected item${count === 1 ? '' : 's'}`, 'success', true);
       });
 
-      // Delegated Click Handler for Accordions & Item Buttons
       wardrobeListEl.addEventListener('click', (e) => {
         const actionEl = e.target.closest('[data-action]');
         if (!actionEl) return;
 
         const action = actionEl.dataset.action;
-
         if (action === 'toggle-brand') {
           const key = actionEl.dataset.brandKey;
           uiState.expandedBrands[key] = !uiState.expandedBrands[key];
@@ -2011,44 +2515,76 @@
         const item = list.find((i) => i.id === itemId);
         if (!item) return;
 
-        if (action === 'wear') {
+        if (action === 'toggle-laundry') {
+          if (selectedLaundryIds.has(item.id)) {
+            selectedLaundryIds.delete(item.id);
+          } else {
+            selectedLaundryIds.add(item.id);
+          }
+          render();
+        } else if (action === 'wear') {
           if (item.wears < item.maxWears) {
+            captureUndoSnapshot();
             item.wears += 1;
+            item.lastWornAt = new Date().toISOString();
+            const hitMax = item.wears >= item.maxWears;
             render();
             pushToGitHub(true);
-            if (item.wears >= item.maxWears) {
-              showToast(`${item.brand} (${item.name}) hit ${item.maxWears}/${item.maxWears} wears — NEEDS WASH!`, 'error');
+            if (hitMax) {
+              showToast(`${item.brand} ${item.name} hit ${item.maxWears}/${item.maxWears} — NEEDS WASH!`, 'error', true);
+            } else {
+              showToast(`+1 wear on ${item.brand} ${item.name} (${item.wears}/${item.maxWears})`, 'info', true);
             }
           }
         } else if (action === 'undo') {
           if (item.wears > 0) {
+            captureUndoSnapshot();
             item.wears -= 1;
             render();
             pushToGitHub(true);
+            showToast(`Undid wear on ${item.brand} ${item.name}`, 'info', true);
           }
         } else if (action === 'wash') {
+          captureUndoSnapshot();
           item.wears = 0;
+          item.totalWashes = (item.totalWashes || 0) + 1;
+          selectedLaundryIds.delete(item.id);
           render();
           pushToGitHub(true);
-          showToast(`${item.brand} (${item.name}) washed & reset to 0!`, 'success');
+          showToast(`${item.brand} ${item.name} washed & reset`, 'success', true);
+        } else if (action === 'unarchive') {
+          captureUndoSnapshot();
+          item.archived = false;
+          render();
+          pushToGitHub(true);
+          showToast(`Restored ${item.brand} ${item.name}`, 'success', true);
+        } else if (action === 'edit') {
+          openEditModal(item);
         } else if (action === 'delete') {
           openDeleteModal(item);
         }
       });
 
       /* ---------------------------------------------------------
-         10. ADD ITEM MODAL & SWATCH PICKER
+         10. ADD / EDIT ITEM MODAL (WITH PHOTO COMPRESSION)
          --------------------------------------------------------- */
-      const addModal = document.getElementById('addModal');
-      const addModalTitle = document.getElementById('addModalTitle');
-      const addItemUser = document.getElementById('addItemUser');
-      const addItemCategory = document.getElementById('addItemCategory');
-      const addBrandSelect = document.getElementById('addBrandSelect');
+      const itemModal = document.getElementById('itemModal');
+      const itemModalTitle = document.getElementById('itemModalTitle');
+      const formItemUser = document.getElementById('formItemUser');
+      const formItemCategory = document.getElementById('formItemCategory');
+      const formBrandSelect = document.getElementById('formBrandSelect');
       const customBrandGroup = document.getElementById('customBrandGroup');
-      const addCustomBrand = document.getElementById('addCustomBrand');
-      const addItemName = document.getElementById('addItemName');
-      const addMaxWears = document.getElementById('addMaxWears');
+      const formCustomBrand = document.getElementById('formCustomBrand');
+      const formItemName = document.getElementById('formItemName');
+      const formMaxWears = document.getElementById('formMaxWears');
+      const formCareTag = document.getElementById('formCareTag');
+      const formPhotoInput = document.getElementById('formPhotoInput');
+      const photoPreviewRow = document.getElementById('photoPreviewRow');
+      const photoPreviewImg = document.getElementById('photoPreviewImg');
+      const formArchivedCheck = document.getElementById('formArchivedCheck');
       const swatchPicker = document.getElementById('swatchPicker');
+
+      const KNOWN_BRANDS = ['J.Crew', 'Banana Republic', 'DKNY', 'Abercrombie'];
 
       function renderSwatchPicker() {
         swatchPicker.innerHTML = SWATCH_PALETTE.map((s) => `
@@ -2065,82 +2601,186 @@
         renderSwatchPicker();
       });
 
-      function openAddModal() {
-        const catSingular = uiState.category === 'sweaters' ? 'Sweater' : 'Pants';
-        addModalTitle.textContent = `Add ${catSingular}`;
-        addItemUser.value = uiState.user;
-        addItemCategory.value = uiState.category;
-        addBrandSelect.value = 'J.Crew';
-        customBrandGroup.classList.add('hidden');
-        addCustomBrand.value = '';
-        addItemName.value = '';
-        addMaxWears.value = uiState.category === 'sweaters' ? 5 : 10;
-        selectedSwatchHex = SWATCH_PALETTE[0].hex;
-        renderSwatchPicker();
-        addModal.classList.remove('hidden');
+      function setPhotoPreview(dataUrl) {
+        pendingPhotoDataUrl = dataUrl || '';
+        if (pendingPhotoDataUrl) {
+          photoPreviewImg.src = pendingPhotoDataUrl;
+          photoPreviewRow.classList.remove('hidden');
+        } else {
+          photoPreviewImg.src = '';
+          photoPreviewRow.classList.add('hidden');
+          formPhotoInput.value = '';
+        }
       }
 
-      function closeAddModal() {
-        addModal.classList.add('hidden');
+      document.getElementById('clearPhotoBtn').addEventListener('click', () => setPhotoPreview(''));
+
+      formPhotoInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxDim = 220;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            setPhotoPreview(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      function openAddModal() {
+        editingItemId = null;
+        const catSingular = uiState.category === 'sweaters' ? 'Sweater' : 'Pants';
+        itemModalTitle.textContent = `Add ${catSingular}`;
+        formItemUser.value = uiState.user;
+        formItemCategory.value = uiState.category;
+        formBrandSelect.value = 'J.Crew';
+        customBrandGroup.classList.add('hidden');
+        formCustomBrand.value = '';
+        formItemName.value = '';
+        formMaxWears.value = uiState.category === 'sweaters' ? 5 : 10;
+        formCareTag.value = defaultCareTag(uiState.category, '');
+        formArchivedCheck.checked = false;
+        selectedSwatchHex = SWATCH_PALETTE[0].hex;
+        renderSwatchPicker();
+        setPhotoPreview('');
+        itemModal.classList.remove('hidden');
+      }
+
+      function openEditModal(item) {
+        editingItemId = item.id;
+        itemModalTitle.textContent = `Edit ${item.brand} ${item.name}`;
+        formItemUser.value = uiState.user;
+        formItemCategory.value = item.category;
+        const normBrand = normalizeBrand(item.brand);
+        if (KNOWN_BRANDS.includes(normBrand)) {
+          formBrandSelect.value = normBrand;
+          customBrandGroup.classList.add('hidden');
+          formCustomBrand.value = '';
+        } else {
+          formBrandSelect.value = '__custom__';
+          customBrandGroup.classList.remove('hidden');
+          formCustomBrand.value = normBrand;
+        }
+        formItemName.value = item.name;
+        formMaxWears.value = item.maxWears || (item.category === 'sweaters' ? 5 : 10);
+        formCareTag.value = item.careTag || defaultCareTag(item.category, item.name);
+        formArchivedCheck.checked = Boolean(item.archived);
+        selectedSwatchHex = item.colorHex || inferColorHex(item.name);
+        renderSwatchPicker();
+        setPhotoPreview(item.photo || '');
+        itemModal.classList.remove('hidden');
+      }
+
+      function closeItemModal() {
+        editingItemId = null;
+        itemModal.classList.add('hidden');
       }
 
       document.getElementById('openAddModalBtn').addEventListener('click', openAddModal);
       emptyAddBtnEl.addEventListener('click', openAddModal);
-      document.getElementById('closeAddModalBtn').addEventListener('click', closeAddModal);
-      addModal.addEventListener('click', (e) => {
-        if (e.target === addModal) closeAddModal();
+      document.getElementById('closeItemModalBtn').addEventListener('click', closeItemModal);
+      itemModal.addEventListener('click', (e) => {
+        if (e.target === itemModal) closeItemModal();
       });
 
-      addItemCategory.addEventListener('change', () => {
-        addMaxWears.value = addItemCategory.value === 'sweaters' ? 5 : 10;
-        addModalTitle.textContent = `Add ${addItemCategory.value === 'sweaters' ? 'Sweater' : 'Pants'}`;
+      formItemCategory.addEventListener('change', () => {
+        if (!editingItemId) {
+          formMaxWears.value = formItemCategory.value === 'sweaters' ? 5 : 10;
+          formCareTag.value = defaultCareTag(formItemCategory.value, formItemName.value);
+          itemModalTitle.textContent = `Add ${formItemCategory.value === 'sweaters' ? 'Sweater' : 'Pants'}`;
+        }
       });
 
-      addBrandSelect.addEventListener('change', () => {
-        const isCustom = addBrandSelect.value === '__custom__';
+      formBrandSelect.addEventListener('change', () => {
+        const isCustom = formBrandSelect.value === '__custom__';
         customBrandGroup.classList.toggle('hidden', !isCustom);
-        if (isCustom) addCustomBrand.focus();
+        if (isCustom) formCustomBrand.focus();
       });
 
-      document.getElementById('addItemForm').addEventListener('submit', (e) => {
+      document.getElementById('itemForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        const targetUser = addItemUser.value === 'joey' ? 'joey' : 'elie';
-        const category = addItemCategory.value === 'sweaters' ? 'sweaters' : 'pants';
-        const rawBrand = addBrandSelect.value === '__custom__' ? addCustomBrand.value : addBrandSelect.value;
+        const targetUser = formItemUser.value === 'joey' ? 'joey' : 'elie';
+        const category = formItemCategory.value === 'sweaters' ? 'sweaters' : 'pants';
+        const rawBrand = formBrandSelect.value === '__custom__' ? formCustomBrand.value : formBrandSelect.value;
         const brand = normalizeBrand(rawBrand);
-        const name = addItemName.value.trim();
-        const maxWears = Math.max(1, parseInt(addMaxWears.value, 10) || 10);
+        const name = formItemName.value.trim();
+        const maxWears = Math.max(1, parseInt(formMaxWears.value, 10) || 10);
+        const careTag = formCareTag.value;
+        const archived = formArchivedCheck.checked;
 
         if (!brand || !name) {
           showToast('Please enter both a brand and item name', 'error');
           return;
         }
 
-        const newItem = {
-          id: `${targetUser}-${category[0]}-${Date.now()}`,
-          category,
-          brand,
-          name,
-          colorHex: selectedSwatchHex,
-          wears: 0,
-          maxWears
-        };
+        captureUndoSnapshot();
 
-        if (!Array.isArray(data[targetUser])) data[targetUser] = [];
-        data[targetUser].push(newItem);
-
-        uiState.user = targetUser;
-        uiState.category = category;
-        uiState.expandedBrands[getBrandKey(brand, targetUser, category)] = true;
-
-        closeAddModal();
-        render();
-        pushToGitHub(true);
-        showToast(`Added ${brand} — ${name}`, 'success');
+        if (editingItemId) {
+          const sourceList = data[uiState.user] || [];
+          const idx = sourceList.findIndex((i) => i.id === editingItemId);
+          if (idx !== -1) {
+            const existing = sourceList[idx];
+            sourceList.splice(idx, 1);
+            const updated = {
+              ...existing,
+              category,
+              brand,
+              name,
+              colorHex: selectedSwatchHex,
+              maxWears,
+              wears: Math.min(existing.wears, maxWears),
+              careTag,
+              photo: pendingPhotoDataUrl,
+              archived
+            };
+            if (!Array.isArray(data[targetUser])) data[targetUser] = [];
+            data[targetUser].push(updated);
+          }
+          uiState.user = targetUser;
+          uiState.category = category;
+          uiState.expandedBrands[getBrandKey(brand, targetUser, category)] = true;
+          closeItemModal();
+          render();
+          pushToGitHub(true);
+          showToast(`Updated ${brand} ${name}`, 'success', true);
+        } else {
+          const newItem = {
+            id: `${targetUser}-${category[0]}-${Date.now()}`,
+            category,
+            brand,
+            name,
+            colorHex: selectedSwatchHex,
+            wears: 0,
+            maxWears,
+            totalWashes: 0,
+            lastWornAt: null,
+            careTag,
+            photo: pendingPhotoDataUrl,
+            archived
+          };
+          if (!Array.isArray(data[targetUser])) data[targetUser] = [];
+          data[targetUser].push(newItem);
+          uiState.user = targetUser;
+          uiState.category = category;
+          uiState.expandedBrands[getBrandKey(brand, targetUser, category)] = true;
+          closeItemModal();
+          render();
+          pushToGitHub(true);
+          showToast(`Added ${brand} ${name}`, 'success', true);
+        }
       });
 
       /* ---------------------------------------------------------
-         11. DELETE CONFIRMATION MODAL
+         11. DELETE MODAL, STATS DRAWER & GITHUB SETTINGS
          --------------------------------------------------------- */
       const deleteModal = document.getElementById('deleteModal');
       const deleteConfirmText = document.getElementById('deleteConfirmText');
@@ -2164,16 +2804,79 @@
 
       document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
         if (!pendingDeleteId) return;
+        captureUndoSnapshot();
         data[uiState.user] = (data[uiState.user] || []).filter((i) => i.id !== pendingDeleteId);
+        selectedLaundryIds.delete(pendingDeleteId);
         closeDeleteModal();
         render();
         pushToGitHub(true);
-        showToast('Item deleted', 'info');
+        showToast('Item deleted', 'info', true);
       });
 
-      /* ---------------------------------------------------------
-         12. GITHUB SETTINGS MODAL & SYNC TRIGGERS
-         --------------------------------------------------------- */
+      // Closet Stats Modal
+      const statsModal = document.getElementById('statsModal');
+      const statsBody = document.getElementById('statsBody');
+
+      function openStatsModal() {
+        const userDisplay = uiState.user === 'joey' ? 'Joey' : 'Elie';
+        const items = (data[uiState.user] || []).filter((i) => !i.archived);
+
+        let totalWearsRecorded = 0;
+        let totalLifetimeWashes = 0;
+        items.forEach((i) => {
+          totalWearsRecorded += (i.totalWashes || 0) * (i.maxWears || 10) + (i.wears || 0);
+          totalLifetimeWashes += (i.totalWashes || 0);
+        });
+
+        const ranked = [...items].sort((a, b) => {
+          const scoreA = (a.totalWashes || 0) * (a.maxWears || 10) + (a.wears || 0);
+          const scoreB = (b.totalWashes || 0) * (b.maxWears || 10) + (b.wears || 0);
+          return scoreB - scoreA;
+        });
+
+        const workhorses = ranked.slice(0, 3).filter((i) => ((i.totalWashes || 0) * (i.maxWears || 10) + (i.wears || 0)) > 0);
+        const unworn = items.filter((i) => !i.lastWornAt && (i.wears || 0) === 0 && (i.totalWashes || 0) === 0);
+
+        statsBody.innerHTML = `
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-num">${totalWearsRecorded}</div>
+              <div class="stat-lbl">${userDisplay}'s Est. Total Wears</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num">${totalLifetimeWashes}</div>
+              <div class="stat-lbl">Lifetime Washes</div>
+            </div>
+          </div>
+
+          <div class="stat-section-title">Top Workhorses (${userDisplay})</div>
+          ${workhorses.length
+            ? workhorses.map((i) => {
+              const est = (i.totalWashes || 0) * (i.maxWears || 10) + (i.wears || 0);
+              return `<div class="stat-list-row"><span><strong>${escapeHtml(i.brand)}</strong> ${escapeHtml(i.name)} (${escapeHtml(i.category)})</span><span><strong>${est}</strong> wears</span></div>`;
+            }).join('')
+            : `<p class="helper-text">Start logging +1 Wear to build workhorse stats.</p>`
+          }
+
+          <div class="stat-section-title">Never Worn Yet (${unworn.length})</div>
+          ${unworn.length
+            ? unworn.slice(0, 6).map((i) => (
+              `<div class="stat-list-row"><span><strong>${escapeHtml(i.brand)}</strong> ${escapeHtml(i.name)}</span><span style="color:var(--text-muted);">${escapeHtml(i.category)}</span></div>`
+            )).join('')
+            : `<p class="helper-text">Every active piece has been worn at least once!</p>`
+          }
+        `;
+
+        statsModal.classList.remove('hidden');
+      }
+
+      document.getElementById('openStatsBtn').addEventListener('click', openStatsModal);
+      document.getElementById('closeStatsModalBtn').addEventListener('click', () => statsModal.classList.add('hidden'));
+      statsModal.addEventListener('click', (e) => {
+        if (e.target === statsModal) statsModal.classList.add('hidden');
+      });
+
+      // GitHub Settings Modal
       const settingsModal = document.getElementById('settingsModal');
       const ghOwnerInput = document.getElementById('ghOwner');
       const ghRepoInput = document.getElementById('ghRepo');
@@ -2202,7 +2905,7 @@
       document.getElementById('syncNowBtn').addEventListener('click', () => {
         if (!hasGitHubConfig()) {
           openSettingsModal();
-          showToast('Enter your GitHub repo details to sync', 'info');
+          showToast('Enter your GitHub repo details to sync', 'info', false);
         } else {
           pullFromGitHub(false);
         }
@@ -2225,28 +2928,29 @@
         if (hasGitHubConfig()) {
           await pullFromGitHub(false);
         } else {
-          setSyncIndicator('local', 'Local Only (Tap to connect GitHub)');
-          showToast('Saved in Local Only mode', 'info');
+          setSyncIndicator('local', 'Local Only (Tap for GitHub)');
+          showToast('Saved in Local Only mode', 'info', false);
         }
       });
 
       document.getElementById('restoreDefaultsBtn').addEventListener('click', () => {
+        captureUndoSnapshot();
         data = createDefaultData();
         closeSettingsModal();
         render();
         pushToGitHub(true);
-        showToast('Restored default Elie & Joey inventory', 'success');
+        showToast('Restored default Elie & Joey inventory', 'success', true);
       });
 
       /* ---------------------------------------------------------
-         13. INITIAL BOOTSTRAP
+         12. INITIAL BOOTSTRAP
          --------------------------------------------------------- */
       loadAllLocal();
       render();
       if (hasGitHubConfig()) {
         pullFromGitHub(true);
       } else {
-        setSyncIndicator('local', 'Local Only (Tap to connect GitHub)');
+        setSyncIndicator('local', 'Local Only (Tap for GitHub)');
       }
     });
   </script>
