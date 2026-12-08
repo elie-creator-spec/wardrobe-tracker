@@ -1,86 +1,158 @@
-[
-  {
-    "id": "item-1",
-    "brand": "J.Crew",
-    "color": "Black",
-    "wears": 3,
-    "maxWears": 10
-  },
-  {
-    "id": "item-2",
-    "brand": "J.Crew",
-    "color": "Olive Green",
-    "wears": 1,
-    "maxWears": 10
-  },
-  {
-    "id": "item-3",
-    "brand": "J.Crew",
-    "color": "Light Blue",
-    "wears": 0,
-    "maxWears": 10
-  },
-  {
-    "id": "item-4",
-    "brand": "Banana Republic",
-    "color": "Cream",
-    "wears": 0,
-    "maxWears": 10
-  },
-  {
-    "id": "item-5",
-    "brand": "Banana Republic",
-    "color": "Grey",
-    "wears": 1,
-    "maxWears": 10
-  },
-  {
-    "id": "item-6",
-    "brand": "DONY",
-    "color": "Blue",
-    "wears": 0,
-    "maxWears": 10
-  },
-  {
-    "id": "item-7",
-    "brand": "DONY",
-    "color": "Navy",
-    "wears": 0,
-    "maxWears": 10
-  },
-  {
-    "id": "item-8",
-    "brand": "DONY",
-    "color": "Jeans",
-    "wears": 0,
-    "maxWears": 10
-  },
-  {
-    "id": "item-9",
-    "brand": "Banana Republic Baggy Linen",
-    "color": "White",
-    "wears": 0,
-    "maxWears": 10
-  },
-  {
-    "id": "item-10",
-    "brand": "Banana Republic Baggy Linen",
-    "color": "Cream",
-    "wears": 0,
-    "maxWears": 10
-  },
-  {
-    "id": "item-11",
-    "brand": "Abercrombie",
-    "color": "Black",
-    "wears": 0,
-    "maxWears": 10
-  },
-  {
-    "id": "item-12",
-    "brand": "Abercrombie",
-    "color": "Brown",
-    "wears": 0,
-    "maxWears": 10
-  }
-]
+{
+  "elie": [
+    {
+      "id": "item-1",
+      "brand": "J.Crew",
+      "color": "Black",
+      "wears": 3,
+      "maxWears": 10,
+      "category": "pants"
+    },
+    {
+      "id": "item-2",
+      "brand": "J.Crew",
+      "color": "Olive Green",
+      "wears": 1,
+      "maxWears": 10,
+      "category": "pants"
+    },
+    {
+      "id": "item-3",
+      "brand": "J.Crew",
+      "color": "Light Blue",
+      "wears": 0,
+      "maxWears": 10,
+      "category": "pants"
+    },
+    {
+      "id": "item-4",
+      "brand": "Banana Republic",
+      "color": "Cream",
+      "wears": 0,
+      "maxWears": 10,
+      "category": "pants"
+    },
+    {
+      "id": "item-5",
+      "brand": "Banana Republic",
+      "color": "Grey",
+      "wears": 1,
+      "maxWears": 10,
+      "category": "pants"
+    },
+    {
+      "id": "item-6",
+      "brand": "DKNY",
+      "color": "Blue",
+      "wears": 0,
+      "maxWears": 10,
+      "category": "pants"
+    },
+    {
+      "id": "item-7",
+      "brand": "DKNY",
+      "color": "Navy",
+      "wears": 0,
+      "maxWears": 10,
+      "category": "pants"
+    },
+    {
+      "id": "item-8",
+      "brand": "DKNY",
+      "color": "Jeans",
+      "wears": 0,
+      "maxWears": 10,
+      "category": "pants"
+    },
+    {
+      "id": "item-9",
+      "brand": "Banana Republic Baggy Linen",
+      "color": "White",
+      "wears": 0,
+      "maxWears": 10,
+      "category": "pants"
+    },
+    {
+      "id": "item-10",
+      "brand": "Banana Republic Baggy Linen",
+      "color": "Cream",
+      "wears": 0,
+      "maxWears": 10,
+      "category": "pants"
+    },
+    {
+      "id": "item-11",
+      "brand": "Abercrombie",
+      "color": "Black",
+      "wears": 0,
+      "maxWears": 10,
+      "category": "pants"
+    },
+    {
+      "id": "item-12",
+      "brand": "Abercrombie",
+      "color": "Brown",
+      "wears": 0,
+      "maxWears": 10,
+      "category": "pants"
+    }
+  ],
+  "joey": [
+    {
+      "id": "joey-1",
+      "category": "pants",
+      "brand": "J.Crew",
+      "color": "Black",
+      "wears": 0,
+      "maxWears": 10
+    },
+    {
+      "id": "joey-2",
+      "category": "pants",
+      "brand": "J.Crew",
+      "color": "Khaki",
+      "wears": 0,
+      "maxWears": 10
+    },
+    {
+      "id": "joey-3",
+      "category": "pants",
+      "brand": "J.Crew",
+      "color": "Blue Navy",
+      "wears": 0,
+      "maxWears": 10
+    },
+    {
+      "id": "joey-4",
+      "category": "pants",
+      "brand": "J.Crew",
+      "color": "Grey",
+      "wears": 0,
+      "maxWears": 10
+    },
+    {
+      "id": "joey-5",
+      "category": "pants",
+      "brand": "J.Crew",
+      "color": "Stone",
+      "wears": 0,
+      "maxWears": 10
+    },
+    {
+      "id": "joey-6",
+      "category": "pants",
+      "brand": "DKNY",
+      "color": "Brown",
+      "wears": 0,
+      "maxWears": 10
+    },
+    {
+      "id": "joey-7",
+      "category": "pants",
+      "brand": "DKNY",
+      "color": "Blue Jeans",
+      "wears": 0,
+      "maxWears": 10
+    }
+  ]
+}
