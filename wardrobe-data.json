@@ -4,7 +4,7 @@
       "id": "item-1",
       "brand": "J.Crew",
       "color": "Black",
-      "wears": 0,
+      "wears": 1,
       "maxWears": 10,
       "category": "pants"
     },
