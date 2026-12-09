@@ -323,9 +323,14 @@
       "colorHex": "#f5f0e1",
       "maxWears": 5,
       "care": "Cold / Hang Dry",
-      "wears": 0,
-      "totalWashes": 0,
-      "wearHistory": [],
+      "wears": 4,
+      "totalWashes": 2,
+      "wearHistory": [
+        "2026-10-10",
+        "2026-10-16",
+        "2026-11-28",
+        "2026-12-03"
+        ],
       "archived": false,
       "photo": ""
     },
