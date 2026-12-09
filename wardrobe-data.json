@@ -154,9 +154,11 @@
       "colorHex": "#6b4423",
       "maxWears": 10,
       "care": "Machine Wash",
-      "wears": 0,
+      "wears": 1,
       "totalWashes": 0,
-      "wearHistory": [],
+      "wearHistory": [
+        "2026-11-30"
+      ],
       "archived": false,
       "photo": ""
     },
