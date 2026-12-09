@@ -348,7 +348,7 @@
       "wears": 1,
       "totalWashes": 0,
       "wearHistory": [
-        "2026-12-09"
+        "2026-11-27"
       ],
       "archived": false,
       "photo": ""
@@ -365,8 +365,8 @@
       "wears": 2,
       "totalWashes": 0,
       "wearHistory": [
-        "2026-12-09",
-        "2026-12-09"
+        "2026-11-29",
+        "2026-12-02"
       ],
       "archived": false,
       "photo": ""
@@ -562,9 +562,11 @@
       "colorHex": "#6b7280",
       "maxWears": 5,
       "care": "Cold / Hang Dry",
-      "wears": 0,
+      "wears": 1,
       "totalWashes": 0,
-      "wearHistory": [],
+      "wearHistory": [
+        "12-08-2026"
+      ],
       "archived": false,
       "photo": ""
     },
