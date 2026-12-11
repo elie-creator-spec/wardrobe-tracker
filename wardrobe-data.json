@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T12:53:13.598Z",
+  "updatedAt": "2026-12-11T17:39:46.987Z",
   "items": [
     {
       "id": "elie-p-1",
@@ -637,6 +637,20 @@
       "wearHistory": [],
       "archived": false,
       "photo": ""
+    },
+    {
+      "id": "elie-s-13",
+      "user": "Elie",
+      "category": "sweaters",
+      "brand": "Buffalo",
+      "name": "Blue Navy Heavy Full Zip Sweater",
+      "colorHex": "#1e3a5f",
+      "maxWears": 5,
+      "care": "Cold / Hang Dry",
+      "wears": 0,
+      "totalWashes": 0,
+      "wearHistory": [],
+      "archived": false
     }
   ]
 }
