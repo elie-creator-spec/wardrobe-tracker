@@ -2174,8 +2174,11 @@
           topSel.innerHTML = '<option value="">No sweaters yet</option>';
           state.studioTopId = "";
         } else {
-          if (!userSweaters.some(function (it) { return it.id === state.studioTopId; })) {
-            state.studioTopId = userSweaters[0].id;
+          var hasTop = userSweaters.some(function (it) { return it.id === state.studioTopId; });
+          if (!hasTop) {
+            state.studioTopId = state.user === "Elie" && userSweaters.some(function (it) { return it.id === "elie-s-11"; })
+              ? "elie-s-11"
+              : userSweaters[0].id;
           }
           topSel.innerHTML = userSweaters.map(function (it) {
             var flag = it.wears >= it.maxWears ? " [WASH]" : "";
@@ -2188,8 +2191,11 @@
           botSel.innerHTML = '<option value="">No pants yet</option>';
           state.studioBottomId = "";
         } else {
-          if (!userPants.some(function (it) { return it.id === state.studioBottomId; })) {
-            state.studioBottomId = userPants[0].id;
+          var hasBot = userPants.some(function (it) { return it.id === state.studioBottomId; });
+          if (!hasBot) {
+            state.studioBottomId = state.user === "Elie" && userPants.some(function (it) { return it.id === "elie-p-10"; })
+              ? "elie-p-10"
+              : userPants[0].id;
           }
           botSel.innerHTML = userPants.map(function (it) {
             var flag = it.wears >= it.maxWears ? " [WASH]" : "";
