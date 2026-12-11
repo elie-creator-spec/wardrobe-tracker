@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T20:24:40.538Z",
+  "updatedAt": "2026-12-11T20:25:02.765Z",
   "items": [
     {
       "id": "elie-p-1",
@@ -421,23 +421,6 @@
       "photo": ""
     },
     {
-      "id": "elie-s-11",
-      "user": "Elie",
-      "category": "sweaters",
-      "brand": "Abercrombie",
-      "name": "Beige 3-Button Collared Heavy Sweater",
-      "colorHex": "#f5f0e1",
-      "maxWears": 5,
-      "care": "Cold / Hang Dry",
-      "wears": 1,
-      "totalWashes": 0,
-      "wearHistory": [
-        "2026-12-11"
-      ],
-      "archived": false,
-      "photo": ""
-    },
-    {
       "id": "elie-s-12",
       "user": "Elie",
       "category": "sweaters",
@@ -630,21 +613,6 @@
       "brand": "Buffalo",
       "name": "Blue Navy Heavy Full Zip Sweater",
       "colorHex": "#1e3a5f",
-      "maxWears": 5,
-      "care": "Cold / Hang Dry",
-      "wears": 0,
-      "totalWashes": 0,
-      "wearHistory": [],
-      "archived": false,
-      "photo": ""
-    },
-    {
-      "id": "elie-s-11",
-      "user": "Elie",
-      "category": "sweaters",
-      "brand": "Abercrombie",
-      "name": "Cream Polo Neck Heavy Sweater",
-      "colorHex": "#e6dcc8",
       "maxWears": 5,
       "care": "Cold / Hang Dry",
       "wears": 0,
