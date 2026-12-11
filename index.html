@@ -1314,7 +1314,7 @@
         { id: "elie-s-10", user: "Elie", category: "sweaters", brand: "Abercrombie", name: "Brown Polo Neck Heavy Sweater", colorHex: "#6b4423", maxWears: 5, care: "Cold / Hang Dry", wears: 0, totalWashes: 0, wearHistory: [], archived: false },
         { id: "elie-s-11", user: "Elie", category: "sweaters", brand: "Abercrombie", name: "Cream Polo Neck Heavy Sweater", colorHex: "#e6dcc8", maxWears: 5, care: "Cold / Hang Dry", wears: 0, totalWashes: 0, wearHistory: [], archived: false },
         { id: "elie-s-12", user: "Elie", category: "sweaters", brand: "Aspen", name: "Blue Navy Heavy Sweater", colorHex: "#1e3a5f", maxWears: 5, care: "Cold / Hang Dry", wears: 0, totalWashes: 0, wearHistory: [], archived: false },
-        { id: "elie-s-13", user: "Elie", category: "sweaters", brand: "Buffalo", name: "Blue Navy Heavy Full Zip Sweater", colorHex: "#1e3a5f", maxWears: 5, care: "Cold / Hang Dry", wears: 0, totalWashes: 0, wearHistory: [], archived: false },
+        { id: "elie-s-13", user: "Elie", category: "sweaters", brand: "Buffalo", name: "Blue Navy Heavy Quarter Zip Sweater", colorHex: "#1e3a5f", maxWears: 5, care: "Cold / Hang Dry", wears: 0, totalWashes: 0, wearHistory: [], archived: false },
         { id: "elie-s-14", user: "Elie", category: "sweaters", brand: "Premise", name: "Black Light Polo Neck Sweater", colorHex: "#18181b", maxWears: 5, care: "Cold / Hang Dry", wears: 0, totalWashes: 0, wearHistory: [], archived: false },
         { id: "elie-s-15", user: "Elie", category: "sweaters", brand: "Slate & Stone", name: "White Light Polo Neck Sweater", colorHex: "#f9fafb", maxWears: 5, care: "Cold / Hang Dry", wears: 0, totalWashes: 0, wearHistory: [], archived: false },
         { id: "elie-s-16", user: "Elie", category: "sweaters", brand: "Slate & Stone", name: "Burgundy Heavy Polo Neck Sweater", colorHex: "#7f1d1d", maxWears: 5, care: "Cold / Hang Dry", wears: 0, totalWashes: 0, wearHistory: [], archived: false },
@@ -1967,7 +1967,7 @@
       function loadStudioImage(url) {
         if (!url) return Promise.resolve(null);
         if (studioImageCache[url]) {
-          return Promise.resolve(studioImageCache[url]);
+          return Promise.resolve({ img: studioImageCache[url], url: url });
         }
         return new Promise(function (resolve) {
           var img = new Image();
@@ -2006,22 +2006,14 @@
         return tryBasePaths(["./studio/default-mannequin"]);
       }
 
-      function slugifyStudioName(item) {
-        return (item.user + "-" + item.brand + "-" + item.name)
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-|-$/g, "");
-      }
-
       function resolveItemStudioImage(item) {
         if (!item) return Promise.resolve(null);
         if (item.photo) {
-          return loadStudioImage(item.photo);
+          return loadStudioImage(item.photo).then(function (res) {
+            return res ? { img: res.img, url: "uploaded-photo" } : null;
+          });
         }
-        return tryBasePaths([
-          "./studio/" + item.id,
-          "./studio/" + slugifyStudioName(item)
-        ]);
+        return tryBasePaths(["./studio/" + item.id]);
       }
 
       function drawFallbackVectorMannequin(ctx, W, H, topItem, bottomItem, splitY) {
@@ -2105,18 +2097,27 @@
         ]).then(function (results) {
           if (seq !== studioRenderSeq) return;
           var defRes = results[0];
-          var topRes = results[1] || defRes;
-          var botRes = results[2] || defRes;
+          var topMatch = results[1];
+          var botMatch = results[2];
 
-          var topImg = topRes ? (topRes.img || topRes) : null;
-          var bottomImg = botRes ? (botRes.img || botRes) : null;
-          var splitY = Math.round(H * (state.waistSplitPct / 100));
+          var topRes = topMatch || defRes;
+          var botRes = botMatch || defRes;
+
+          var topImg = topRes ? topRes.img : null;
+          var bottomImg = botRes ? botRes.img : null;
+          // Use slightly higher waist seam (~43.5%) when top is bare torso so boxer waistband isn't clipped
+          var effectiveSplitPct = (!topMatch && defRes) ? Math.min(state.waistSplitPct, 43.5) : state.waistSplitPct;
+          var splitY = Math.round(H * (effectiveSplitPct / 100));
 
           var statusEl = document.getElementById("studioStatusLine");
           if (statusEl) {
-            var topLabel = results[1] ? results[1].url.replace("./studio/", "") : ("default (" + (topItem ? topItem.id : "none") + ")");
-            var botLabel = results[2] ? results[2].url.replace("./studio/", "") : ("default (" + (bottomItem ? bottomItem.id : "none") + ")");
-            if (!defRes && !results[1] && !results[2]) {
+            var topLabel = topMatch
+              ? topMatch.url.replace("./studio/", "")
+              : ("default-mannequin (no " + (topItem ? topItem.id : "top") + ")");
+            var botLabel = botMatch
+              ? botMatch.url.replace("./studio/", "")
+              : ("default-mannequin (no " + (bottomItem ? bottomItem.id : "bottom") + ")");
+            if (!defRes && !topMatch && !botMatch) {
               statusEl.innerHTML = 'Looking for <code>studio/default-mannequin.jpeg</code> (and <code>' + (topItem ? topItem.id : "") + '</code> / <code>' + (bottomItem ? bottomItem.id : "") + '</code>).';
             } else {
               statusEl.innerHTML = 'Top: <code>' + escapeHtml(topLabel) + '</code> · Bottom: <code>' + escapeHtml(botLabel) + '</code>';
