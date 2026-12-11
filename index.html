@@ -1131,8 +1131,8 @@
           <button type="button" class="btn-primary" id="wearOutfitBtn">Wore This Outfit (+1 Both)</button>
           <button type="button" class="btn-sub" id="shuffleOutfitBtn" title="Random Ready Outfit">🎲</button>
         </div>
-        <p class="studio-hint">
-          Reads <code>studio/&lt;id&gt;.jpg</code> locally with zero API calls. Missing top or bottom halves automatically fall back to <code>studio/default-mannequin.jpg</code>.
+        <p class="studio-hint" id="studioStatusLine">
+          Checking <code>studio/</code> files...
         </p>
       </div>
     </section>
@@ -1274,9 +1274,9 @@
     (function () {
       "use strict";
 
-      var STORAGE_KEY = "wardrobe_tracker_v9_data";
-      var CONFIG_KEY = "wardrobe_tracker_v9_gh";
-      var UI_KEY = "wardrobe_tracker_v9_ui";
+      var STORAGE_KEY = "wardrobe_tracker_v10_data";
+      var CONFIG_KEY = "wardrobe_tracker_v10_gh";
+      var UI_KEY = "wardrobe_tracker_v10_ui";
       var DATA_PATH = "wardrobe-data.json";
 
       var DEFAULT_ITEMS = [
@@ -1507,9 +1507,9 @@
         try {
           var savedGh = JSON.parse(
             localStorage.getItem(CONFIG_KEY) ||
+            localStorage.getItem("wardrobe_tracker_v9_gh") ||
             localStorage.getItem("wardrobe_tracker_v8_gh") ||
             localStorage.getItem("wardrobe_tracker_v7_gh") ||
-            localStorage.getItem("wardrobe_tracker_v6_gh") ||
             "{}"
           );
           if (savedGh && typeof savedGh === "object") {
@@ -1523,9 +1523,9 @@
         try {
           var rawItems = JSON.parse(
             localStorage.getItem(STORAGE_KEY) ||
+            localStorage.getItem("wardrobe_tracker_v9_data") ||
             localStorage.getItem("wardrobe_tracker_v8_data") ||
             localStorage.getItem("wardrobe_tracker_v7_data") ||
-            localStorage.getItem("wardrobe_tracker_v6_data") ||
             "null"
           );
           if (rawItems) {
@@ -1966,89 +1966,99 @@
 
       function loadStudioImage(url) {
         if (!url) return Promise.resolve(null);
-        if (Object.prototype.hasOwnProperty.call(studioImageCache, url)) {
+        if (studioImageCache[url]) {
           return Promise.resolve(studioImageCache[url]);
         }
         return new Promise(function (resolve) {
           var img = new Image();
           img.onload = function () {
             studioImageCache[url] = img;
-            resolve(img);
+            resolve({ img: img, url: url });
           };
           img.onerror = function () {
-            studioImageCache[url] = null;
             resolve(null);
           };
           img.src = url;
         });
       }
 
-      function loadDefaultMannequinImage() {
-        return loadStudioImage("./studio/default-mannequin.jpg").then(function (jpgImg) {
-          if (jpgImg) return jpgImg;
-          return loadStudioImage("./studio/default-mannequin.jpeg").then(function (jpegImg) {
-            if (jpegImg) return jpegImg;
-            return loadStudioImage("./studio/default-mannequin.png");
+      function tryBasePaths(basePaths) {
+        var exts = [".jpg", ".jpeg", ".JPG", ".JPEG", ".png"];
+        var candidates = [];
+        basePaths.forEach(function (bp) {
+          exts.forEach(function (ext) {
+            candidates.push(bp + ext);
           });
         });
+
+        var idx = 0;
+        function next() {
+          if (idx >= candidates.length) return Promise.resolve(null);
+          var url = candidates[idx++];
+          return loadStudioImage(url).then(function (res) {
+            return res ? res : next();
+          });
+        }
+        return next();
       }
-      
+
+      function loadDefaultMannequinImage() {
+        return tryBasePaths(["./studio/default-mannequin"]);
+      }
+
+      function slugifyStudioName(item) {
+        return (item.user + "-" + item.brand + "-" + item.name)
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
+      }
+
       function resolveItemStudioImage(item) {
         if (!item) return Promise.resolve(null);
         if (item.photo) {
           return loadStudioImage(item.photo);
         }
-        return loadStudioImage("./studio/" + item.id + ".jpg").then(function (jpgImg) {
-          if (jpgImg) return jpgImg;
-          return loadStudioImage("./studio/" + item.id + ".jpeg").then(function (jpegImg) {
-            if (jpegImg) return jpegImg;
-            return loadStudioImage("./studio/" + item.id + ".png");
-          });
-        });
+        return tryBasePaths([
+          "./studio/" + item.id,
+          "./studio/" + slugifyStudioName(item)
+        ]);
       }
 
       function drawFallbackVectorMannequin(ctx, W, H, topItem, bottomItem, splitY) {
         ctx.fillStyle = "#f4f4f6";
         ctx.fillRect(0, 0, W, H);
 
-        // Soft studio vignette
         var bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.35, 60, W * 0.5, H * 0.5, H * 0.72);
         bgGrad.addColorStop(0, "#ffffff");
         bgGrad.addColorStop(1, "#e5e7eb");
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, W, H);
 
-        // Ground shadow
         ctx.fillStyle = "rgba(0,0,0,0.12)";
         ctx.beginPath();
         ctx.ellipse(W * 0.5, H * 0.92, 165, 22, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Head & Neck
         ctx.fillStyle = "#b8bcc4";
         ctx.beginPath();
         ctx.ellipse(W * 0.5, H * 0.14, 48, 62, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillRect(W * 0.5 - 24, H * 0.19, 48, 52);
 
-        // Torso (Top swatch or bare grey torso)
         ctx.fillStyle = topItem ? (topItem.colorHex || "#374151") : "#b8bcc4";
         ctx.beginPath();
         ctx.roundRect(W * 0.5 - 115, H * 0.23, 230, splitY - H * 0.23 + 8, 28);
         ctx.fill();
 
-        // Arms
         ctx.fillRect(W * 0.5 - 152, H * 0.24, 34, 290);
         ctx.fillRect(W * 0.5 + 118, H * 0.24, 34, 290);
 
-        // Lower half (Bottom swatch or charcoal boxer briefs + grey legs)
         if (bottomItem) {
           ctx.fillStyle = bottomItem.colorHex || "#1f2937";
           ctx.fillRect(W * 0.5 - 102, splitY, 94, H * 0.89 - splitY);
           ctx.fillRect(W * 0.5 + 8, splitY, 94, H * 0.89 - splitY);
           ctx.fillRect(W * 0.5 - 102, splitY, 204, 95);
         } else {
-          // Bare legs + charcoal boxer briefs
           ctx.fillStyle = "#b8bcc4";
           ctx.fillRect(W * 0.5 - 92, splitY + 80, 76, H * 0.90 - (splitY + 80));
           ctx.fillRect(W * 0.5 + 16, splitY + 80, 76, H * 0.90 - (splitY + 80));
@@ -2092,12 +2102,26 @@
           loadDefaultMannequinImage(),
           resolveItemStudioImage(topItem),
           resolveItemStudioImage(bottomItem)
-        ]).then(function (imgs) {
+        ]).then(function (results) {
           if (seq !== studioRenderSeq) return;
-          var defaultImg = imgs[0];
-          var topImg = imgs[1] || defaultImg;
-          var bottomImg = imgs[2] || defaultImg;
+          var defRes = results[0];
+          var topRes = results[1] || defRes;
+          var botRes = results[2] || defRes;
+
+          var topImg = topRes ? (topRes.img || topRes) : null;
+          var bottomImg = botRes ? (botRes.img || botRes) : null;
           var splitY = Math.round(H * (state.waistSplitPct / 100));
+
+          var statusEl = document.getElementById("studioStatusLine");
+          if (statusEl) {
+            var topLabel = results[1] ? results[1].url.replace("./studio/", "") : ("default (" + (topItem ? topItem.id : "none") + ")");
+            var botLabel = results[2] ? results[2].url.replace("./studio/", "") : ("default (" + (bottomItem ? bottomItem.id : "none") + ")");
+            if (!defRes && !results[1] && !results[2]) {
+              statusEl.innerHTML = 'Looking for <code>studio/default-mannequin.jpeg</code> (and <code>' + (topItem ? topItem.id : "") + '</code> / <code>' + (bottomItem ? bottomItem.id : "") + '</code>).';
+            } else {
+              statusEl.innerHTML = 'Top: <code>' + escapeHtml(topLabel) + '</code> · Bottom: <code>' + escapeHtml(botLabel) + '</code>';
+            }
+          }
 
           if (!topImg && !bottomImg) {
             drawFallbackVectorMannequin(ctx, W, H, topItem, bottomItem, splitY);
@@ -2108,15 +2132,12 @@
           ctx.fillStyle = "#f6f6f7";
           ctx.fillRect(0, 0, W, H);
 
-          // 1. Draw lower-body source (selected pants image OR default boxer-briefs mannequin)
           if (bottomImg) {
             ctx.drawImage(bottomImg, 0, 0, W, H);
           } else {
             drawFallbackVectorMannequin(ctx, W, H, null, bottomItem, splitY);
           }
 
-          // 2. Composite upper-body source (selected sweater image OR default bare-torso mannequin)
-          //    with a soft 14px feathered waist seam so sweater hem blends cleanly over waistband
           if (topImg) {
             var feather = 14;
             var off = document.createElement("canvas");
