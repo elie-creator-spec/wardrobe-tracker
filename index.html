@@ -1983,6 +1983,16 @@
         });
       }
 
+      function loadDefaultMannequinImage() {
+        return loadStudioImage("./studio/default-mannequin.jpg").then(function (jpgImg) {
+          if (jpgImg) return jpgImg;
+          return loadStudioImage("./studio/default-mannequin.jpeg").then(function (jpegImg) {
+            if (jpegImg) return jpegImg;
+            return loadStudioImage("./studio/default-mannequin.png");
+          });
+        });
+      }
+      
       function resolveItemStudioImage(item) {
         if (!item) return Promise.resolve(null);
         if (item.photo) {
@@ -1990,7 +2000,10 @@
         }
         return loadStudioImage("./studio/" + item.id + ".jpg").then(function (jpgImg) {
           if (jpgImg) return jpgImg;
-          return loadStudioImage("./studio/" + item.id + ".png");
+          return loadStudioImage("./studio/" + item.id + ".jpeg").then(function (jpegImg) {
+            if (jpegImg) return jpegImg;
+            return loadStudioImage("./studio/" + item.id + ".png");
+          });
         });
       }
 
@@ -2076,7 +2089,7 @@
         document.getElementById("studioPantsMeta").textContent = bottomItem ? (bottomItem.wears + "/" + bottomItem.maxWears + " wears") : "";
 
         Promise.all([
-          loadStudioImage("./studio/default-mannequin.jpg"),
+          loadDefaultMannequinImage(),
           resolveItemStudioImage(topItem),
           resolveItemStudioImage(bottomItem)
         ]).then(function (imgs) {
