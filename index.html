@@ -1455,22 +1455,25 @@
 
       function mergeWithDefaults(existingList) {
         var byKey = {};
+        var byId = {};
         var orderedKeys = [];
 
         (existingList || []).forEach(function (raw, i) {
           var item = normalizeItem(raw, i);
           var key = (item.user + "|" + item.category + "|" + item.brand + "|" + item.name).toLowerCase();
-          if (!byKey[key]) {
+          if (!byKey[key] && !byId[item.id]) {
             byKey[key] = item;
+            byId[item.id] = item;
             orderedKeys.push(key);
           } else {
-            byKey[key].wears = Math.max(byKey[key].wears, item.wears);
-            byKey[key].totalWashes = Math.max(byKey[key].totalWashes, item.totalWashes);
-            if (item.wearHistory.length > byKey[key].wearHistory.length) {
-              byKey[key].wearHistory = item.wearHistory;
+            var target = byId[item.id] || byKey[key];
+            target.wears = Math.max(target.wears, item.wears);
+            target.totalWashes = Math.max(target.totalWashes, item.totalWashes);
+            if (item.wearHistory.length > target.wearHistory.length) {
+              target.wearHistory = item.wearHistory;
             }
-            if (item.photo && !byKey[key].photo) {
-              byKey[key].photo = item.photo;
+            if (item.photo && !target.photo) {
+              target.photo = item.photo;
             }
           }
         });
@@ -1478,8 +1481,10 @@
         var addedDefaults = false;
         DEFAULT_ITEMS.forEach(function (def) {
           var key = (def.user + "|" + def.category + "|" + def.brand + "|" + def.name).toLowerCase();
-          if (!byKey[key]) {
-            byKey[key] = JSON.parse(JSON.stringify(def));
+          if (!byKey[key] && !byId[def.id]) {
+            var copy = JSON.parse(JSON.stringify(def));
+            byKey[key] = copy;
+            byId[copy.id] = copy;
             orderedKeys.push(key);
             addedDefaults = true;
           }
