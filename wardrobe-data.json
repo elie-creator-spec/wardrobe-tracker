@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T20:19:04.517Z",
+  "updatedAt": "2026-12-11T20:24:40.538Z",
   "items": [
     {
       "id": "elie-p-1",
@@ -421,21 +421,6 @@
       "photo": ""
     },
     {
-      "id": "elie-s-10",
-      "user": "Elie",
-      "category": "sweaters",
-      "brand": "Abercrombie",
-      "name": "Brown 3-Button Collared Heavy Sweater",
-      "colorHex": "#6b4423",
-      "maxWears": 5,
-      "care": "Cold / Hang Dry",
-      "wears": 0,
-      "totalWashes": 0,
-      "wearHistory": [],
-      "archived": false,
-      "photo": ""
-    },
-    {
       "id": "elie-s-11",
       "user": "Elie",
       "category": "sweaters",
@@ -654,20 +639,6 @@
       "photo": ""
     },
     {
-      "id": "elie-s-10",
-      "user": "Elie",
-      "category": "sweaters",
-      "brand": "Abercrombie",
-      "name": "Brown Polo Neck Heavy Sweater",
-      "colorHex": "#6b4423",
-      "maxWears": 5,
-      "care": "Cold / Hang Dry",
-      "wears": 0,
-      "totalWashes": 0,
-      "wearHistory": [],
-      "archived": false
-    },
-    {
       "id": "elie-s-11",
       "user": "Elie",
       "category": "sweaters",
@@ -679,7 +650,8 @@
       "wears": 0,
       "totalWashes": 0,
       "wearHistory": [],
-      "archived": false
+      "archived": false,
+      "photo": ""
     }
   ]
 }
