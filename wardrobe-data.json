@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T17:39:46.987Z",
+  "updatedAt": "2026-12-11T20:19:04.517Z",
   "items": [
     {
       "id": "elie-p-1",
@@ -645,6 +645,35 @@
       "brand": "Buffalo",
       "name": "Blue Navy Heavy Full Zip Sweater",
       "colorHex": "#1e3a5f",
+      "maxWears": 5,
+      "care": "Cold / Hang Dry",
+      "wears": 0,
+      "totalWashes": 0,
+      "wearHistory": [],
+      "archived": false,
+      "photo": ""
+    },
+    {
+      "id": "elie-s-10",
+      "user": "Elie",
+      "category": "sweaters",
+      "brand": "Abercrombie",
+      "name": "Brown Polo Neck Heavy Sweater",
+      "colorHex": "#6b4423",
+      "maxWears": 5,
+      "care": "Cold / Hang Dry",
+      "wears": 0,
+      "totalWashes": 0,
+      "wearHistory": [],
+      "archived": false
+    },
+    {
+      "id": "elie-s-11",
+      "user": "Elie",
+      "category": "sweaters",
+      "brand": "Abercrombie",
+      "name": "Cream Polo Neck Heavy Sweater",
+      "colorHex": "#e6dcc8",
       "maxWears": 5,
       "care": "Cold / Hang Dry",
       "wears": 0,
