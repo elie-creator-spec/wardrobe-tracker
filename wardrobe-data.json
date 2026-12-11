@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T12:53:00.341Z",
+  "updatedAt": "2026-12-11T12:53:13.598Z",
   "items": [
     {
       "id": "elie-p-1",
@@ -444,9 +444,11 @@
       "colorHex": "#f5f0e1",
       "maxWears": 5,
       "care": "Cold / Hang Dry",
-      "wears": 0,
+      "wears": 1,
       "totalWashes": 0,
-      "wearHistory": [],
+      "wearHistory": [
+        "2026-12-11"
+      ],
       "archived": false,
       "photo": ""
     },
