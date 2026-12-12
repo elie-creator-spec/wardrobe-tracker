@@ -2110,9 +2110,12 @@
 
           var topImg = topRes ? topRes.img : null;
           var bottomImg = botRes ? botRes.img : null;
-          // Use slightly higher waist seam (~43.5%) when top is bare torso so boxer waistband isn't clipped
-          var effectiveSplitPct = (!topMatch && defRes) ? Math.min(state.waistSplitPct, 43.5) : state.waistSplitPct;
-          var splitY = Math.round(H * (effectiveSplitPct / 100));
+
+          var centerPct = (!topMatch && defRes) ? Math.min(state.waistSplitPct, 43.5) : state.waistSplitPct;
+          var sleevePct = Math.max(centerPct + 8, 56);
+
+          var centerSplitY = Math.round(H * (centerPct / 100));
+          var sleeveSplitY = Math.round(H * (sleevePct / 100));
 
           var statusEl = document.getElementById("studioStatusLine");
           if (statusEl) {
@@ -2130,7 +2133,7 @@
           }
 
           if (!topImg && !bottomImg) {
-            drawFallbackVectorMannequin(ctx, W, H, topItem, bottomItem, splitY);
+            drawFallbackVectorMannequin(ctx, W, H, topItem, bottomItem, centerSplitY);
             return;
           }
 
@@ -2141,7 +2144,7 @@
           if (bottomImg) {
             ctx.drawImage(bottomImg, 0, 0, W, H);
           } else {
-            drawFallbackVectorMannequin(ctx, W, H, null, bottomItem, splitY);
+            drawFallbackVectorMannequin(ctx, W, H, null, bottomItem, centerSplitY);
           }
 
           if (topImg) {
@@ -2152,12 +2155,42 @@
             var oCtx = off.getContext("2d");
             oCtx.drawImage(topImg, 0, 0, W, H);
 
+            // Build a 3-column feathered mask:
+            // Left sleeve/hand (0%..36%), Center waist/hem (36%..64%), Right sleeve/hand (64%..100%)
+            var maskCanvas = document.createElement("canvas");
+            maskCanvas.width = W;
+            maskCanvas.height = H;
+            var mCtx = maskCanvas.getContext("2d");
+            mCtx.fillStyle = "#ffffff";
+            mCtx.fillRect(0, 0, W, H);
+
+            var zones = [
+              { x0: 0, x1: Math.round(W * 0.36), y: sleeveSplitY },
+              { x0: Math.round(W * 0.36), x1: Math.round(W * 0.64), y: centerSplitY },
+              { x0: Math.round(W * 0.64), x1: W, y: sleeveSplitY }
+            ];
+
+            zones.forEach(function (z) {
+              var wZone = z.x1 - z.x0;
+              if (wZone <= 0) return;
+              // Solid keep above (z.y - feather)
+              mCtx.fillStyle = "#ffffff";
+              mCtx.fillRect(z.x0, 0, wZone, Math.max(0, z.y - feather));
+
+              // Smooth vertical fade across [z.y - feather, z.y + feather]
+              var grad = mCtx.createLinearGradient(0, z.y - feather, 0, z.y + feather);
+              grad.addColorStop(0, "#ffffff");
+              grad.addColorStop(1, "#000000");
+              mCtx.fillStyle = grad;
+              mCtx.fillRect(z.x0, z.y - feather, wZone, feather * 2);
+
+              // Clear below (z.y + feather)
+              mCtx.fillStyle = "#000000";
+              mCtx.fillRect(z.x0, z.y + feather, wZone, H - (z.y + feather));
+            });
+
             oCtx.globalCompositeOperation = "destination-in";
-            var maskGrad = oCtx.createLinearGradient(0, splitY - feather, 0, splitY + feather);
-            maskGrad.addColorStop(0, "rgba(0,0,0,1)");
-            maskGrad.addColorStop(1, "rgba(0,0,0,0)");
-            oCtx.fillStyle = maskGrad;
-            oCtx.fillRect(0, 0, W, splitY + feather);
+            oCtx.drawImage(maskCanvas, 0, 0);
 
             ctx.drawImage(off, 0, 0);
           }
