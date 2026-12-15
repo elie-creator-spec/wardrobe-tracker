@@ -2406,6 +2406,12 @@
         else if (state.filter === "wash") visible = washItemsList;
         else if (state.filter === "archive") visible = archivedItems;
 
+        probeStudioAvailability(visible, function () {
+          if (state.tab !== "mannequin") {
+            render();
+          }
+        });
+
         var container = document.getElementById("listContainer");
         if (visible.length === 0) {
           container.innerHTML =
@@ -2474,7 +2480,13 @@
                     ? '<img class="item-thumb" src="' + it.photo + '" alt="" />'
                     : '<span class="swatch-dot" style="background:' + escapeHtml(it.colorHex || "#4b5563") + '"></span>') +
                   '<div class="item-info">' +
-                    '<div class="item-name">' + escapeHtml(it.name) + '</div>' +
+                    '<div class="item-name">' + escapeHtml(it.name) +
+                      '<span class="studio-bulb ' +
+                        ((Boolean(it.photo) || typeof studioAvailabilityCache[it.id] === "boolean")
+                          ? (hasCachedStudioAsset(it) ? "has-studio" : "missing-studio")
+                          : "") +
+                      '" title="' + (hasCachedStudioAsset(it) ? "Studio image found" : "No studio image") + '"></span>' +
+                    '</div>' +
                     '<div class="item-last-worn' + (lastInfo.stale ? " stale" : "") + '">' + escapeHtml(lastInfo.text) + '</div>' +
                     '<div class="item-tags">' +
                       '<span class="tag care">' + escapeHtml(it.care) + '</span>' +
