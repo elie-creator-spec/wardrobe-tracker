@@ -2267,10 +2267,10 @@
           var botMatch = results[2];
       
           var topImg = topMatch ? topMatch.img : null;
-          var bottomImg = botMatch ? botMatch.img : null;
+          var bottomImg = botMatch ? botMatch.img : (bottomItem ? null : (defRes ? defRes.img : null));
       
-          var centerPct = state.waistSplitPct;
-          var sleevePct = Math.max(centerPct + 7.5, 55);
+          var centerPct = (!topMatch && defRes) ? Math.min(state.waistSplitPct, 43.5) : state.waistSplitPct;
+          var sleevePct = Math.max(centerPct + 8, 56);
       
           var centerSplitY = Math.round(H * (centerPct / 100));
           var sleeveSplitY = Math.round(H * (sleevePct / 100));
@@ -2287,33 +2287,35 @@
           }
       
           if (!topImg && !bottomImg) {
-            if (defRes && defRes.img) {
-              ctx.clearRect(0, 0, W, H);
-              ctx.drawImage(defRes.img, 0, 0, W, H);
-            } else {
-              drawFallbackVectorMannequin(ctx, W, H, topItem, bottomItem, centerSplitY);
-            }
+            drawFallbackVectorMannequin(ctx, W, H, topItem, bottomItem, centerSplitY);
             return;
           }
       
           ctx.clearRect(0, 0, W, H);
-          ctx.fillStyle = "#f4f4f6";
+          ctx.fillStyle = "#f6f6f7";
           ctx.fillRect(0, 0, W, H);
       
-          // Helper: draw an image masked to EITHER above ("top") or below ("bottom") the split line
-          function drawRegion(img, mode) {
-            if (!img) return;
-            var feather = 10;
+          // 1. Draw bottom layer (pants photo or fallback)
+          if (bottomImg) {
+            ctx.drawImage(bottomImg, 0, 0, W, H);
+          } else if (bottomItem) {
+            drawFallbackVectorMannequin(ctx, W, H, null, bottomItem, centerSplitY);
+          }
+      
+          // 2. Draw top layer with ALPHA mask so bottom half becomes transparent (alpha = 0)
+          if (topImg) {
+            var feather = 14;
             var off = document.createElement("canvas");
             off.width = W;
             off.height = H;
             var oCtx = off.getContext("2d");
-            oCtx.drawImage(img, 0, 0, W, H);
+            oCtx.drawImage(topImg, 0, 0, W, H);
       
-            var mask = document.createElement("canvas");
-            mask.width = W;
-            mask.height = H;
-            var mCtx = mask.getContext("2d");
+            var maskCanvas = document.createElement("canvas");
+            maskCanvas.width = W;
+            maskCanvas.height = H;
+            var mCtx = maskCanvas.getContext("2d");
+            mCtx.clearRect(0, 0, W, H); // transparent (alpha = 0) by default
       
             var zones = [
               { x0: 0, x1: Math.round(W * 0.36), y: sleeveSplitY },
@@ -2325,52 +2327,22 @@
               var wZone = z.x1 - z.x0;
               if (wZone <= 0) return;
       
-              if (mode === "top") {
-                mCtx.fillStyle = "#ffffff";
-                mCtx.fillRect(z.x0, 0, wZone, Math.max(0, z.y - feather));
+              // Opaque above the seam (alpha = 1)
+              mCtx.fillStyle = "rgba(255, 255, 255, 1)";
+              mCtx.fillRect(z.x0, 0, wZone, Math.max(0, z.y - feather));
       
-                var gTop = mCtx.createLinearGradient(0, z.y - feather, 0, z.y + feather);
-                gTop.addColorStop(0, "#ffffff");
-                gTop.addColorStop(1, "#000000");
-                mCtx.fillStyle = gTop;
-                mCtx.fillRect(z.x0, z.y - feather, wZone, feather * 2);
-      
-                mCtx.fillStyle = "#000000";
-                mCtx.fillRect(z.x0, z.y + feather, wZone, H - (z.y + feather));
-              } else {
-                mCtx.fillStyle = "#000000";
-                mCtx.fillRect(z.x0, 0, wZone, Math.max(0, z.y - feather));
-      
-                var gBot = mCtx.createLinearGradient(0, z.y - feather, 0, z.y + feather);
-                gBot.addColorStop(0, "#000000");
-                gBot.addColorStop(1, "#ffffff");
-                mCtx.fillStyle = gBot;
-                mCtx.fillRect(z.x0, z.y - feather, wZone, feather * 2);
-      
-                mCtx.fillStyle = "#ffffff";
-                mCtx.fillRect(z.x0, z.y + feather, wZone, H - (z.y + feather));
-              }
+              // Smooth alpha fade across the seam (alpha 1 -> alpha 0)
+              var grad = mCtx.createLinearGradient(0, z.y - feather, 0, z.y + feather);
+              grad.addColorStop(0, "rgba(255, 255, 255, 1)");
+              grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+              mCtx.fillStyle = grad;
+              mCtx.fillRect(z.x0, z.y - feather, wZone, feather * 2);
             });
       
             oCtx.globalCompositeOperation = "destination-in";
-            oCtx.drawImage(mask, 0, 0);
+            oCtx.drawImage(maskCanvas, 0, 0);
+      
             ctx.drawImage(off, 0, 0);
-          }
-      
-          // 1. Draw pants (or base mannequin if no pants selected) in the LOWER region
-          if (bottomImg) {
-            drawRegion(bottomImg, "bottom");
-          } else if (defRes && defRes.img) {
-            drawRegion(defRes.img, "bottom");
-          } else if (bottomItem) {
-            drawFallbackVectorMannequin(ctx, W, H, null, bottomItem, centerSplitY);
-          }
-      
-          // 2. Draw sweater (or base mannequin if no sweater selected) in the UPPER region
-          if (topImg) {
-            drawRegion(topImg, "top");
-          } else if (defRes && defRes.img) {
-            drawRegion(defRes.img, "top");
           }
         });
       }
