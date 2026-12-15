@@ -745,6 +745,26 @@
       margin-bottom: 4px;
     }
 
+    .studio-bulb {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-left: 6px;
+      vertical-align: middle;
+      background: #6b7280;
+    }
+
+    .studio-bulb.has-studio {
+      background: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
+    }
+
+    .studio-bulb.missing-studio {
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.65);
+    }
+
     .studio-select {
       width: 100%;
       padding: 10px 12px;
@@ -1107,7 +1127,7 @@
       <div class="studio-controls-card">
         <div>
           <div class="picker-label-row">
-            <span>Sweater / Top</span>
+            <span>Sweater / Top<span class="studio-bulb" id="studioTopBulb" title="Studio image status"></span></span>
             <span id="studioSweaterMeta" style="color: var(--accent);"></span>
           </div>
           <select class="studio-select" id="studioSweaterSelect"></select>
@@ -1115,7 +1135,7 @@
 
         <div>
           <div class="picker-label-row">
-            <span>Pants / Bottom</span>
+            <span>Pants / Bottom<span class="studio-bulb" id="studioBottomBulb" title="Studio image status"></span></span>
             <span id="studioPantsMeta" style="color: var(--accent);"></span>
           </div>
           <select class="studio-select" id="studioPantsSelect"></select>
@@ -2021,6 +2041,64 @@
         return tryBasePaths(["./studio/" + item.id]);
       }
 
+      var studioAvailabilityCache = {};
+      var studioProbeInFlight = {};
+
+      function hasCachedStudioAsset(item) {
+        if (!item) return false;
+        if (item.photo) return true;
+        var exts = [".jpg", ".jpeg", ".JPG", ".JPEG", ".png"];
+        for (var i = 0; i < exts.length; i++) {
+          if (studioImageCache["./studio/" + item.id + exts[i]]) {
+            studioAvailabilityCache[item.id] = true;
+            return true;
+          }
+        }
+        return Boolean(studioAvailabilityCache[item.id]);
+      }
+
+      function probeStudioAvailability(items, onComplete) {
+        var pending = [];
+        (items || []).forEach(function (it) {
+          if (!it || it.photo) return;
+          if (hasCachedStudioAsset(it)) return;
+          if (typeof studioAvailabilityCache[it.id] === "boolean") return;
+          if (studioProbeInFlight[it.id]) return;
+          studioProbeInFlight[it.id] = true;
+
+          var p = tryBasePaths(["./studio/" + it.id]).then(function (res) {
+            studioAvailabilityCache[it.id] = Boolean(res);
+            delete studioProbeInFlight[it.id];
+          });
+          pending.push(p);
+        });
+
+        if (pending.length === 0) return;
+        Promise.all(pending).then(function () {
+          if (typeof onComplete === "function") onComplete();
+        });
+      }
+
+      function syncStudioBulbElement(elId, item) {
+        var el = document.getElementById(elId);
+        if (!el) return;
+        if (!item) {
+          el.className = "studio-bulb";
+          return;
+        }
+        var hasAsset = hasCachedStudioAsset(item);
+        var checked = Boolean(item.photo) || (typeof studioAvailabilityCache[item.id] === "boolean");
+        if (!checked) {
+          el.className = "studio-bulb";
+        } else if (hasAsset) {
+          el.className = "studio-bulb has-studio";
+          el.title = "Studio image found";
+        } else {
+          el.className = "studio-bulb missing-studio";
+          el.title = "No studio image (using default mannequin)";
+        }
+      }
+
       function drawFallbackVectorMannequin(ctx, W, H, topItem, bottomItem, splitY) {
         ctx.fillStyle = "#f4f4f6";
         ctx.fillRect(0, 0, W, H);
@@ -2206,6 +2284,19 @@
           return it.user === state.user && it.category === "pants" && !it.archived;
         }).sort(compareLeastWornFirst);
 
+        probeStudioAvailability(userSweaters.concat(userPants), function () {
+          if (state.tab === "mannequin") {
+            renderStudioPickers();
+          }
+        });
+
+        function formatOptionLabel(it) {
+          var checked = Boolean(it.photo) || (typeof studioAvailabilityCache[it.id] === "boolean");
+          var bulb = checked ? (hasCachedStudioAsset(it) ? "🟢 " : "🔴 ") : "⚪ ";
+          var flag = it.wears >= it.maxWears ? " [WASH]" : "";
+          return bulb + escapeHtml(it.brand + " — " + it.name + " (" + it.wears + "/" + it.maxWears + ")" + flag);
+        }
+
         var topSel = document.getElementById("studioSweaterSelect");
         var botSel = document.getElementById("studioPantsSelect");
 
@@ -2220,9 +2311,8 @@
               : userSweaters[0].id;
           }
           topSel.innerHTML = userSweaters.map(function (it) {
-            var flag = it.wears >= it.maxWears ? " [WASH]" : "";
             return '<option value="' + escapeHtml(it.id) + '"' + (it.id === state.studioTopId ? " selected" : "") + '>' +
-              escapeHtml(it.brand + " — " + it.name + " (" + it.wears + "/" + it.maxWears + ")" + flag) + '</option>';
+              formatOptionLabel(it) + '</option>';
           }).join("");
         }
 
@@ -2237,11 +2327,15 @@
               : userPants[0].id;
           }
           botSel.innerHTML = userPants.map(function (it) {
-            var flag = it.wears >= it.maxWears ? " [WASH]" : "";
             return '<option value="' + escapeHtml(it.id) + '"' + (it.id === state.studioBottomId ? " selected" : "") + '>' +
-              escapeHtml(it.brand + " — " + it.name + " (" + it.wears + "/" + it.maxWears + ")" + flag) + '</option>';
+              formatOptionLabel(it) + '</option>';
           }).join("");
         }
+
+        var activeTop = userSweaters.find(function (it) { return it.id === state.studioTopId; }) || null;
+        var activeBot = userPants.find(function (it) { return it.id === state.studioBottomId; }) || null;
+        syncStudioBulbElement("studioTopBulb", activeTop);
+        syncStudioBulbElement("studioBottomBulb", activeBot);
 
         var slider = document.getElementById("waistSplitSlider");
         var valLbl = document.getElementById("waistSplitVal");
@@ -2250,7 +2344,7 @@
 
         renderCompositeMannequin();
       }
-
+      
       /* ============================================================
          MAIN RENDER
          ============================================================ */
@@ -2561,11 +2655,15 @@
 
         document.getElementById("studioSweaterSelect").addEventListener("change", function (e) {
           state.studioTopId = e.target.value;
+          var activeTop = state.items.find(function (it) { return it.id === state.studioTopId; }) || null;
+          syncStudioBulbElement("studioTopBulb", activeTop);
           renderCompositeMannequin();
         });
 
         document.getElementById("studioPantsSelect").addEventListener("change", function (e) {
           state.studioBottomId = e.target.value;
+          var activeBot = state.items.find(function (it) { return it.id === state.studioBottomId; }) || null;
+          syncStudioBulbElement("studioBottomBulb", activeBot);
           renderCompositeMannequin();
         });
 
