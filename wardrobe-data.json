@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15T18:37:00.000Z",
+  "updatedAt": "2026-12-16T13:03:32.585Z",
   "items": [
     {
       "id": "elie-p-1",
@@ -130,10 +130,11 @@
       "colorHex": "#2563eb",
       "maxWears": 10,
       "care": "Machine Wash",
-      "wears": 1,
+      "wears": 2,
       "totalWashes": 0,
       "wearHistory": [
-        "2026-12-04"
+        "2026-12-04",
+        "2026-12-16"
       ],
       "archived": false,
       "photo": ""
@@ -634,7 +635,7 @@
       "id": "elie-s-23",
       "user": "Elie",
       "category": "sweaters",
-      "brand": "Republic",
+      "brand": "Banana Republic",
       "name": "Espresso Brown Snap-Placket Sherpa Pullover",
       "colorHex": "#6b4423",
       "maxWears": 5,
