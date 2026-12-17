@@ -2028,14 +2028,16 @@
         return tryBasePaths(["./studio/default-mannequin"]);
       }
 
-      function resolveItemStudioImage(item) {
-        if (!item) return Promise.resolve(null);
-        if (item.photo) {
-          return loadStudioImage(item.photo).then(function (res) {
-            return res ? { img: res.img, url: "uploaded-photo" } : null;
-          });
-        }
-        return tryBasePaths(["./studio/" + item.id]);
+      function loadStudioImage(url) {
+        return new Promise(function (resolve) {
+          var img = new Image();
+          img.onload = function () { resolve({ img: img, url: url }); };
+          img.onerror = function () { resolve(null); };
+      
+          // Only append cache-buster to normal file paths, not data: URLs (uploaded photos)
+          var isDataUrl = url.indexOf("data:") === 0;
+          img.src = isDataUrl ? url : (url + (url.indexOf("?") === -1 ? "?" : "&") + "v=" + Date.now());
+        });
       }
 
       var studioAvailabilityCache = {};
