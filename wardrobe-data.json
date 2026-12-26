@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T21:00:09.836Z",
+  "updatedAt": "2026-12-26T21:32:40.387Z",
   "items": [
     {
       "id": "elie-p-1",
@@ -151,10 +151,11 @@
       "colorHex": "#111827",
       "maxWears": 10,
       "care": "Machine Wash",
-      "wears": 1,
+      "wears": 2,
       "totalWashes": 0,
       "wearHistory": [
-        "2026-12-11"
+        "2026-12-11",
+        "2026-12-26"
       ],
       "archived": false,
       "photo": ""
@@ -428,9 +429,11 @@
       "colorHex": "#18181b",
       "maxWears": 5,
       "care": "Cold / Hang Dry",
-      "wears": 0,
+      "wears": 1,
       "totalWashes": 0,
-      "wearHistory": [],
+      "wearHistory": [
+        "2026-12-26"
+      ],
       "archived": false,
       "photo": ""
     },
