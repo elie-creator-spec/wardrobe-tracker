@@ -2639,7 +2639,7 @@
         });
 
         document.getElementById("washAllBlockedBtn").addEventListener("click", function () {
-          var activeCat = state.tab;#listContainer
+          var activeCat = state.tab;
           var blockedIds = state.items.filter(function (it) {
             return it.user === state.user && it.category === activeCat && !it.archived && isItemDirty(it);
           }).map(function (it) { return it.id; });
