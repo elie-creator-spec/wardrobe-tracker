@@ -1448,8 +1448,14 @@
           totalWashes: typeof raw.totalWashes === "number" ? raw.totalWashes : 0,
           wearHistory: history,
           archived: Boolean(raw.archived),
+          forceDirty: Boolean(raw.forceDirty), // <-- ADD THIS
           photo: raw.photo || ""
         };
+      }
+
+      function isItemDirty(item) {
+        if (!item) return false;
+        return Boolean(item.forceDirty) || item.wears >= item.maxWears;
       }
 
       function extractLegacyItems(decoded) {
@@ -1491,6 +1497,9 @@
             }
             if (item.photo && !target.photo) {
               target.photo = item.photo;
+            }
+            if (item.forceDirty) {               // <-- ADD THIS
+              target.forceDirty = true;
             }
           }
         });
@@ -1835,6 +1844,7 @@
           if (ids.indexOf(it.id) !== -1) {
             it.wears = 0;
             it.wearHistory = [];
+            it.forceDirty = false; // <-- ADD THIS
             it.totalWashes = (it.totalWashes || 0) + 1;
             count += 1;
           }
@@ -1846,6 +1856,21 @@
           render();
           pushToGithub();
         }
+      }
+
+      function toggleForceDirty(id) {
+        var item = state.items.find(function (it) { return it.id === id; });
+        if (!item) return;
+        var snap = JSON.stringify(state.items);
+        item.forceDirty = !item.forceDirty;
+        showUndo(
+          item.forceDirty
+            ? "Flagged " + item.name + " as dirty (spill)"
+            : "Cleared dirty flag on " + item.name,
+          snap
+        );
+        render();
+        pushToGithub();
       }
 
       function openItemModal(item) {
@@ -1933,7 +1958,9 @@
         var userItems = state.items.filter(function (it) { return it.user === state.user; });
         var totalCycleWears = userItems.reduce(function (s, it) { return s + it.wears; }, 0);
         var totalWashes = userItems.reduce(function (s, it) { return s + (it.totalWashes || 0); }, 0);
-        var blockedCount = userItems.filter(function (it) { return !it.archived && it.wears >= it.maxWears; }).length;
+        var blockedCount = userItems.filter(function (it) {
+          return !it.archived && isItemDirty(it);
+        }).length;
 
         var byMostWorn = userItems.slice().sort(function (a, b) {
           var scoreA = (a.totalWashes || 0) * a.maxWears + a.wears;
@@ -2178,7 +2205,7 @@
         function formatOptionLabel(it) {
           var checked = Boolean(it.photo) || (typeof studioAvailabilityCache[it.id] === "boolean");
           var bulb = checked ? (hasCachedStudioAsset(it) ? "🟢 " : "🔴 ") : "⚪ ";
-          var flag = it.wears >= it.maxWears ? " [WASH]" : "";
+          var flag = isItemDirty(it) ? (it.forceDirty ? " [SPILL]" : " [WASH]") : "";
           return bulb + escapeHtml(it.brand + " — " + it.name + " (" + it.wears + "/" + it.maxWears + ")" + flag);
         }
 
@@ -2235,11 +2262,12 @@
         document.getElementById("topSlotTag").textContent = "Top: " + (topItem ? (topItem.brand + " " + topItem.name) : "Bare");
         document.getElementById("bottomSlotTag").textContent = "Bottom: " + (bottomItem ? (bottomItem.brand + " " + bottomItem.name) : "Bare");
       
-        var topNeedsWash = topItem && topItem.wears >= topItem.maxWears;
-        var botNeedsWash = bottomItem && bottomItem.wears >= bottomItem.maxWears;
+        var topNeedsWash = isItemDirty(topItem);
+        var botNeedsWash = isItemDirty(bottomItem);
         var badge = document.getElementById("studioReadinessBadge");
         if (topNeedsWash || botNeedsWash) {
-          badge.textContent = "Needs Wash";
+          var isSpill = (topItem && topItem.forceDirty) || (bottomItem && bottomItem.forceDirty);
+          badge.textContent = isSpill ? "Needs Wash (Spill)" : "Needs Wash";
           badge.style.color = "#fca5a5";
           badge.style.borderColor = "rgba(239, 68, 68, 0.55)";
         } else {
@@ -2377,8 +2405,8 @@
         });
 
         var activeItems = scoped.filter(function (it) { return !it.archived; });
-        var readyItems = activeItems.filter(function (it) { return it.wears < it.maxWears; });
-        var washItemsList = activeItems.filter(function (it) { return it.wears >= it.maxWears; });
+        var readyItems = activeItems.filter(function (it) { return !isItemDirty(it); });
+        var washItemsList = activeItems.filter(function (it) { return isItemDirty(it); });
         var archivedItems = scoped.filter(function (it) { return it.archived; });
 
         document.getElementById("filterAllBtn").textContent = "All (" + activeItems.length + ")";
@@ -2444,11 +2472,11 @@
           var items = groupsMap[brand];
           var groupKey = state.user + "|" + activeCat + "|" + brand;
           var isOpen = Boolean(state.openBrands[groupKey]);
-          var needWashCount = items.filter(function (it) { return it.wears >= it.maxWears; }).length;
+          var needWashCount = items.filter(function (it) { return isItemDirty(it); }).length;
           var minWear = items[0].wears;
 
           var cardsHtml = items.map(function (it) {
-            var blocked = it.wears >= it.maxWears;
+            var blocked = isItemDirty(it);
             var pct = Math.min(100, Math.round((it.wears / Math.max(1, it.maxWears)) * 100));
             var fillClass = blocked ? "blocked" : (pct >= 75 ? "warn" : "");
             var lastInfo = formatLastWorn(it);
@@ -2488,7 +2516,9 @@
                     '<div class="item-tags">' +
                       '<span class="tag care">' + escapeHtml(it.care) + '</span>' +
                       '<span class="tag">Washed ' + (it.totalWashes || 0) + 'x</span>' +
-                      (blocked ? '<span class="tag blocked-tag">NEEDS WASH</span>' : '') +
+                      (it.forceDirty
+                        ? '<span class="tag blocked-tag">SPILL / DIRTY</span>'
+                        : (blocked ? '<span class="tag blocked-tag">NEEDS WASH</span>' : '')) +
                     '</div>' +
                   '</div>' +
                 '</div>' +
@@ -2507,6 +2537,7 @@
                   ? '<button type="button" class="btn-wash-ready" data-action="wash" data-id="' + escapeHtml(it.id) + '">Wash & Reset</button>'
                   : '<button type="button" class="btn-wear" data-action="wear" data-id="' + escapeHtml(it.id) + '">+1 Wear</button>') +
                 '<button type="button" class="btn-sub" data-action="unwear" data-id="' + escapeHtml(it.id) + '"' + (it.wears <= 0 ? ' disabled' : '') + '>-1</button>' +
+                '<button type="button" class="btn-sub" data-action="toggle-dirty" data-id="' + escapeHtml(it.id) + '" title="Flag dirty / spill">' + (it.forceDirty ? 'Clear' : 'Spill') + '</button>' +
                 (!blocked && it.wears > 0
                   ? '<button type="button" class="btn-sub" data-action="wash" data-id="' + escapeHtml(it.id) + '">Wash</button>'
                   : '') +
@@ -2608,9 +2639,9 @@
         });
 
         document.getElementById("washAllBlockedBtn").addEventListener("click", function () {
-          var activeCat = state.tab;
+          var activeCat = state.tab;#listContainer
           var blockedIds = state.items.filter(function (it) {
-            return it.user === state.user && it.category === activeCat && !it.archived && it.wears >= it.maxWears;
+            return it.user === state.user && it.category === activeCat && !it.archived && isItemDirty(it);
           }).map(function (it) { return it.id; });
           washItems(blockedIds);
         });
@@ -2638,6 +2669,8 @@
             removeLastWear(id);
           } else if (action === "wash") {
             washItems([id]);
+          } else if (action === "toggle-dirty") {
+            toggleForceDirty(id);
           } else if (action === "toggle-dates") {
             state.openDates[id] = !state.openDates[id];
             render();
@@ -2689,10 +2722,10 @@
 
         document.getElementById("shuffleOutfitBtn").addEventListener("click", function () {
           var tops = state.items.filter(function (it) {
-            return it.user === state.user && it.category === "sweaters" && !it.archived && it.wears < it.maxWears;
+            return it.user === state.user && it.category === "sweaters" && !it.archived && !isItemDirty(it);
           });
           var bottoms = state.items.filter(function (it) {
-            return it.user === state.user && it.category === "pants" && !it.archived && it.wears < it.maxWears;
+            return it.user === state.user && it.category === "pants" && !it.archived && !isItemDirty(it);
           });
           if (tops.length) state.studioTopId = tops[Math.floor(Math.random() * tops.length)].id;
           if (bottoms.length) state.studioBottomId = bottoms[Math.floor(Math.random() * bottoms.length)].id;
